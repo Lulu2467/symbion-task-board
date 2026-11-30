@@ -144,6 +144,7 @@
     .job {
       display: block; width: 100%; margin: 0; padding: 14px 12px; border: 0; border-radius: 8px;
       background: #f4f8fa; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+      touch-action: pan-y;
     }
     .job:hover, .job.is-open { background: #ebf5fa; }
     html[data-scheme="night"] .job { background: rgba(255, 255, 255, .05); }
@@ -205,7 +206,7 @@
     .sub {
       display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; align-items: start;
       padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, .72);
-      font-size: 13px;
+      font-size: 13px; touch-action: pan-y;
     }
     html[data-scheme="night"] .sub { background: rgba(255, 255, 255, .06); }
     .sub.is-stuck { background: var(--warn-bg); }
@@ -246,6 +247,7 @@
       display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%;
       margin: 8px 0 0; padding: 10px 12px; border: 0; border-radius: 8px; background: var(--warn-bg);
       color: var(--warn); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer;
+      touch-action: pan-y;
     }
     .detail-alert[hidden] { display: none !important; }
     .detail-alert.is-open { border-radius: 8px 8px 0 0; margin-bottom: 0; }
@@ -294,11 +296,14 @@
       .page-inner { width: min(920px, calc(100% - 48px)); }
     }
     @media (max-width: 720px) {
+      html, body { overflow-x: clip; }
       .page-inner {
         width: 100%; min-height: 100dvh; padding: calc(16px + env(safe-area-inset-top)) 0 calc(20px + env(safe-area-inset-bottom));
       }
+      #board { flex: none; min-height: auto; }
       .page.is-detail .page-inner { width: 100%; margin-right: 0; }
       body:has(.page.is-detail) { overflow: hidden; }
+      input[type="search"], input[type="text"], select, textarea { font-size: 16px; }
       .site-header {
         grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand aside" "search search";
         column-gap: 12px; row-gap: 12px; margin: 0 16px 16px; align-items: center;
@@ -309,7 +314,7 @@
       .meta-block { text-align: right; }
       .find { flex-wrap: wrap; }
       .search { width: 100%; flex-basis: 100%; }
-      .filters { width: 100%; margin-left: 0; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+      .filters { width: 100%; margin-left: 0; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
       .filters::-webkit-scrollbar { display: none; }
       #board { margin: 0 16px; }
       .footer-note { margin: 16px 16px 0; }
@@ -397,7 +402,7 @@
       </div>
       <div class="detail-body">
         <p class="detail-status" id="detailStatus"></p>
-        <button type="button" class="detail-alert" id="detailAlert" hidden aria-expanded="false" aria-controls="detailTrail"></button>
+        <div class="detail-alert" id="detailAlert" hidden role="button" tabindex="0" aria-expanded="false" aria-controls="detailTrail"></div>
         <div class="detail-trail" id="detailTrail"></div>
         <div class="detail-subs" id="detailSubs"></div>
         <dl class="detail-list" id="detailList"></dl>
@@ -697,13 +702,13 @@
         var problem = stuck && (subNote(sub) || subTitle(sub))
           ? '<span class="sub-problem">' + esc(t('late')) + ' · ' + esc(subNote(sub) || subTitle(sub)) + '</span>'
           : '';
-        return '<button type="button" class="sub is-' + st + (stuck ? ' is-stuck' : '') + (on ? ' is-open' : '') + '" data-sub="' + index + '">' +
+        return '<div class="sub is-' + st + (stuck ? ' is-stuck' : '') + (on ? ' is-open' : '') + '" data-sub="' + index + '" role="button" tabindex="0">' +
           '<i class="dot"></i>' +
           '<span><span class="sub-title">' + esc(subTitle(sub)) + '</span>' +
           '<span class="sub-meta">' + esc(roleLabel(sub.role)) + ' · ' + esc(sub.owner || '—') + ' · ' + esc(t(st)) + '</span>' +
           problem + '</span>' +
           '<span class="sub-hold">' + (sub.status === 'done' ? esc(t('done')) : esc(duration(sub.started_at))) + '</span>' +
-          '</button>';
+          '</div>';
       }).join('');
       return '<h3>' + esc(t('subs')) + ' · ' + stats.done + '/' + stats.total + '</h3>' + rows;
     }
@@ -820,7 +825,7 @@
       if (trail.pm) roleBits += '<span>' + esc(t('pm')) + ' <b>' + esc(trail.pm) + '</b></span>';
       if (trail.designer) roleBits += '<span>' + esc(t('designer')) + ' <b>' + esc(trail.designer) + '</b></span>';
       roleBits += '<span>' + engLine + '</span>';
-      return '<button type="button" class="job is-' + status + (open ? ' is-open' : '') + '" data-id="' + task.id + '" aria-controls="detail" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+      return '<article class="job is-' + status + (open ? ' is-open' : '') + '" data-id="' + task.id + '" role="button" tabindex="0" aria-controls="detail" aria-expanded="' + (open ? 'true' : 'false') + '">' +
         '<span class="job-top"><span class="job-title">' + esc(titleOf(task)) + '</span>' +
         '<span class="status-pill"><i class="dot"></i>' + esc(t(status)) + '</span></span>' +
         '<span class="roles">' + roleBits + '</span>' +
@@ -831,7 +836,7 @@
         '<span class="stamp">' + esc(updatedText(holder.since)) + ' → ' + esc(t('still')) + '</span>' +
         (note ? '<span class="did">' + esc(note) + '</span>' : '') +
         subCount(subsOf(task)) +
-        '</button>';
+        '</article>';
     }
     function taskById(id) {
       return (cache && cache.tasks || []).filter(function (task) { return task.id === id; })[0] || null;
@@ -1115,6 +1120,13 @@
       var id = Number(job.getAttribute('data-id'));
       if (id === openId) closeDetail();
       else openDetail(id);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      var hit = event.target.closest('.job, .sub, #detailAlert');
+      if (!hit || event.target !== hit) return;
+      event.preventDefault();
+      hit.click();
     });
     document.getElementById('detailSubs').addEventListener('click', function (event) {
       var btn = event.target.closest('[data-sub]');
