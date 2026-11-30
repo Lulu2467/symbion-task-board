@@ -337,7 +337,6 @@
           <div class="filters" id="filters" role="group" aria-label="筛选">
             <button type="button" class="filter is-on" data-filter="all">全部</button>
             <button type="button" class="filter" data-filter="blocked">阻塞</button>
-            <button type="button" class="filter" data-filter="open">未解决</button>
             <button type="button" class="filter" data-filter="handed">已移交</button>
             <button type="button" class="filter" data-filter="waiting">未移交</button>
           </div>
@@ -494,7 +493,7 @@
         underHour: '不到1小时', minute: '分钟', hour: '小时', day: '天', unknownDept: '未写部门',
         pm: 'PM', designer: '设计师', eng: '工程', handedTo: '已移交工程', notHanded: '尚未移交工程',
         unresolved: '移交沟通仍未解决', times: '次', demo: '预览留痕', expand: '展开', collapse: '收起',
-        fAll: '全部', fBlocked: '阻塞', fOpen: '未解决', fHanded: '已移交', fWaiting: '未移交',
+        fAll: '全部', fBlocked: '阻塞', fHanded: '已移交', fWaiting: '未移交',
         subs: '小任务', subProgress: '已完成', subStuck: '卡在工程', holdingSub: '在手'
       },
       en: {
@@ -507,7 +506,7 @@
         underHour: '< 1h', minute: 'm', hour: 'h', day: 'd', unknownDept: 'No department',
         pm: 'PM', designer: 'Design', eng: 'Engineering', handedTo: 'Handed to engineering', notHanded: 'Not handed to engineering yet',
         unresolved: 'Follow-ups still unresolved', times: '×', demo: 'Preview trail', expand: 'Open', collapse: 'Close',
-        fAll: 'All', fBlocked: 'Blocked', fOpen: 'Unresolved', fHanded: 'Handed', fWaiting: 'Not handed',
+        fAll: 'All', fBlocked: 'Blocked', fHanded: 'Handed', fWaiting: 'Not handed',
         subs: 'Subtasks', subProgress: 'done', subStuck: 'Stuck with eng', holdingSub: 'Holding'
       }
     };
@@ -612,7 +611,7 @@
     var alertOpen = false;
     var query = '';
     var facet = 'all';
-    var FACETS = { all: 'fAll', blocked: 'fBlocked', open: 'fOpen', handed: 'fHanded', waiting: 'fWaiting' };
+    var FACETS = { all: 'fAll', blocked: 'fBlocked', handed: 'fHanded', waiting: 'fWaiting' };
     function haystack(task) {
       var trail = trailOf(task);
       var bits = [
@@ -630,8 +629,7 @@
     function matchFacet(task) {
       var trail = trailOf(task);
       var stuck = subsOf(task).some(function (sub) { return sub.stuck || sub.status === 'blocked'; });
-      if (facet === 'blocked') return task.status === 'blocked' || stuck;
-      if (facet === 'open') return (trail.unresolved_comms || 0) > 0;
+      if (facet === 'blocked') return task.status === 'blocked' || stuck || (trail.unresolved_comms || 0) > 0;
       if (facet === 'handed') return !!trail.handed;
       if (facet === 'waiting') return !trail.handed;
       return true;
