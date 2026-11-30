@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#eef1f3" />
   <title>Symbion · 项目进展</title>
-  <script>document.documentElement.dataset.scheme=(new Date().getHours()>=6&&new Date().getHours()<18)?'day':'night'</script>
+  <script>(function(){var saved='';try{saved=localStorage.getItem('symbion-scheme')||''}catch(e){}var day=saved==='day'||(saved!=='night'&&new Date().getHours()>=6&&new Date().getHours()<18);document.documentElement.dataset.scheme=day?'day':'night';var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',day?'#eef1f3':'#000000')})()</script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" />
   <style>
     :root {
@@ -57,9 +57,18 @@
       width: min(920px, calc(100% - 112px)); margin: 0 auto; min-height: 100dvh;
       padding: 40px 0 32px; display: flex; flex-direction: column;
     }
-    .page.is-detail .page-inner {
-      width: min(920px, calc(100% - 112px - 404px));
-      margin-right: 428px; margin-left: auto;
+    @media (min-width: 721px) {
+      .page.is-detail {
+        display: flex; justify-content: center; align-items: flex-start; gap: 24px;
+        padding-left: 24px; padding-right: 24px;
+      }
+      .page.is-detail .page-inner {
+        width: auto; max-width: 920px; min-width: 0; margin: 0; flex: 0 1 920px;
+      }
+      .page.is-detail .detail {
+        position: sticky; top: 24px; right: auto; bottom: auto; margin-top: 24px;
+        width: 400px; flex: 0 0 400px; height: calc(100dvh - 48px);
+      }
     }
     .site-header {
       display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas:
@@ -110,6 +119,11 @@
     }
     a.capsule, a.capsule:visited { color: #3c7a94; }
     .capsule:hover { background: #ebf5fa; box-shadow: inset 0 0 0 1px #9eb8c6; }
+    .scheme-btn { width: 32px; padding: 0; }
+    .scheme-btn svg { display: block; width: 16px; height: 16px; }
+    .scheme-btn .moon { display: none; }
+    html[data-scheme="night"] .scheme-btn .sun { display: none; }
+    html[data-scheme="night"] .scheme-btn .moon { display: block; }
     html[data-scheme="night"] .capsule,
     html[data-scheme="night"] a.capsule:visited { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
     html[data-scheme="night"] .capsule:hover { background: rgba(255, 255, 255, .08); }
@@ -159,7 +173,9 @@
       margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--warn-bg);
       color: var(--warn); font-size: 13px; font-weight: 600;
     }
-    .alert strong { font-variant-numeric: tabular-nums; }
+    .alert strong { font-variant-numeric: tabular-nums; flex: none; }
+    .alert span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .sub-problem { display: block; margin-top: 2px; color: var(--warn); font-weight: 600; }
     .hold {
       display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
       margin: 10px 0 0; color: #3c7a94; font-size: 13px; font-weight: 600;
@@ -341,6 +357,10 @@
             <span class="meta-label" id="updatedLabel">最后更新</span>
             <strong class="meta-value" id="updated">—</strong>
           </div>
+          <button type="button" class="capsule scheme-btn" id="schemeBtn" aria-pressed="false" aria-label="切换到黑夜">
+            <svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M8 1.2v1.7M8 13.1v1.7M1.2 8h1.7M13.1 8h1.7M3.1 3.1l1.2 1.2M11.7 11.7l1.2 1.2M12.9 3.1l-1.2 1.2M4.3 11.7l-1.2 1.2"/></svg>
+            <svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8.7 1.6a5.5 5.5 0 1 0 5.6 8.2A4.5 4.5 0 0 1 8.7 1.6z"/></svg>
+          </button>
           <button type="button" class="capsule" id="lang">EN</button>
         </div>
         <div class="find">
@@ -378,8 +398,9 @@
   </div>
   <script>
     function applyScheme() {
-      var hour = new Date().getHours();
-      var day = hour >= 6 && hour < 18;
+      var saved = '';
+      try { saved = localStorage.getItem('symbion-scheme') || ''; } catch (e) {}
+      var day = saved === 'day' || (saved !== 'night' && new Date().getHours() >= 6 && new Date().getHours() < 18);
       document.documentElement.dataset.scheme = day ? 'day' : 'night';
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', day ? '#eef1f3' : '#000000');
@@ -432,7 +453,7 @@
           { type: 'handoff', at: 1795981200, actor: '武兆钦', role: 'PM', to: '工程侧', to_role: '工程', action: '交工程联调，附 Figma 与验收清单', action_en: 'Handed to eng with Figma and checklist' },
           { type: 'comm', at: 1795992000, actor: '武兆钦', role: 'PM', to: '工程侧', action: '群里问进度：失败重试还没接上，工程说下午看', action_en: 'Asked in chat: retry still missing; eng said afternoon' },
           { type: 'comm', at: 1796002800, actor: '武兆钦', role: 'PM', to: '工程侧', action: '二次催：测试包未出，阻塞设计走查', action_en: 'Second nudge: no build, blocking design QA' },
-          { type: 'comm', at: 1796013600, actor: '武兆钦', role: 'PM', to: '工程侧', action: '三次催：今天必须给可点包，否则明日评审延期', action_en: 'Third nudge: need a clickable build today or review slips' }
+          { type: 'comm', at: 1796013600, actor: '武兆钦', role: 'PM', to: '工程侧', action: '三次催：今天必须给可点包，否则明日评审延期', action_en: 'Third nudge: need a clickable build today or review slips', late: true }
         ]
       },
       4: {
@@ -445,7 +466,7 @@
           { type: 'hold', at: 1795974521, actor: '陈锦', role: 'PM', action: '排期日夜切换验收，锁定对比度标准', action_en: 'Scheduled day/night QA with contrast bar' },
           { type: 'hold', at: 1795979000, actor: '杨心玥', role: '设计师', action: '标出黑夜正文与描边不够对比的位置', action_en: 'Marked night text/border contrast fails' },
           { type: 'handoff', at: 1795984800, actor: '陈锦', role: 'PM', to: '工程侧', to_role: '工程', action: '交工程改 token，白天已签收', action_en: 'Handed token fixes; day signed off' },
-          { type: 'comm', at: 1796010000, actor: '陈锦', role: 'PM', to: '工程侧', action: '催一次：黑夜 #8b9198 正文仍未提亮，截图已发群', action_en: 'One nudge: night body #8b9198 still too dim; shot in chat' }
+          { type: 'comm', at: 1796010000, actor: '陈锦', role: 'PM', to: '工程侧', action: '催一次：黑夜 #8b9198 正文仍未提亮，截图已发群', action_en: 'One nudge: night body #8b9198 still too dim; shot in chat', late: true }
         ]
       },
       5: {
@@ -461,6 +482,7 @@
       }
     };
     function enrichTask(task) {
+      if (task && task.trail) return task;
       var demo = DEMO[task.id];
       if (!demo) return task;
       var next = {};
@@ -498,6 +520,7 @@
     var COPY = {
       zh: {
         title: '项目进展', search: '搜索部门、项目、工程、沟通…', updated: '最后更新', lang: 'EN',
+        schemeNight: '切换到黑夜', schemeDay: '切换到白天',
         blocked: '阻塞', running: '进行中', pending: '待启动', done: '已完成',
         emptyLane: '这个部门还没有项目', noMatch: '没有匹配的项目', foot: 'end', close: '关闭', back: '返回', parent: '所属项目',
         owner: '当前在手', dept: '部门', started: '开始于', elapsed: '已待时长', note: '最新备注', noNote: '还没有备注',
@@ -507,10 +530,12 @@
         pm: 'PM', designer: '设计师', eng: '工程', handedTo: '已移交工程', notHanded: '尚未移交工程',
         unresolved: '移交沟通仍未解决', times: '次', demo: '预览留痕', expand: '展开', collapse: '收起',
         fAll: '全部', fLatest: '最新', fBlocked: '阻塞', fHanded: '已移交', fWaiting: '未移交',
-        subs: '小任务', subProgress: '已完成', subStuck: '卡在工程', holdingSub: '在手'
+        subs: '小项目', subProgress: '已完成', subStuck: '还没做完', holdingSub: '在手',
+        late: '工程拖欠', problem: '问题'
       },
       en: {
         title: 'Project Progress', search: 'Search departments, projects, engineering…', updated: 'Updated', lang: '中文',
+        schemeNight: 'Switch to night', schemeDay: 'Switch to day',
         blocked: 'Blocked', running: 'Running', pending: 'Pending', done: 'Done',
         emptyLane: 'No projects in this department', noMatch: 'No matching projects', foot: 'end', close: 'Close', back: 'Back', parent: 'Project',
         owner: 'Holding now', dept: 'Department', started: 'Started', elapsed: 'Held for', note: 'Latest note', noNote: 'No note yet',
@@ -520,7 +545,8 @@
         pm: 'PM', designer: 'Design', eng: 'Engineering', handedTo: 'Handed to engineering', notHanded: 'Not handed to engineering yet',
         unresolved: 'Follow-ups still unresolved', times: '×', demo: 'Preview trail', expand: 'Open', collapse: 'Close',
         fAll: 'All', fLatest: 'Latest', fBlocked: 'Blocked', fHanded: 'Handed', fWaiting: 'Not handed',
-        subs: 'Subtasks', subProgress: 'done', subStuck: 'Stuck with eng', holdingSub: 'Holding'
+        subs: 'Small projects', subProgress: 'done', subStuck: 'Still open', holdingSub: 'Holding',
+        late: 'Engineering delay', problem: 'Problem'
       }
     };
     var STATUS_RANK = { blocked: 0, running: 1, pending: 2, done: 3 };
@@ -563,6 +589,24 @@
       return String(task.owner_department || '').trim() || t('unknownDept');
     }
     function trailOf(task) {
+      var raw = task && task.trail;
+      if (raw && (raw.pm || raw.designer || raw.eng || raw.handed || (raw.events && raw.events.length))) {
+        var events = raw.events || [];
+        var comms = events.filter(function (ev) { return ev.type === 'comm'; });
+        var unresolved = comms.length
+          ? comms.filter(function (ev) { return !ev.resolved; }).length
+          : (Number(raw.unresolved_comms) || 0);
+        return {
+          pm: raw.pm || '',
+          designer: raw.designer || '',
+          eng: raw.eng || '',
+          handed: !!raw.handed,
+          unresolved_comms: unresolved,
+          events: events.length ? events : [
+            { type: 'hold', at: task.created_at, actor: raw.pm || task.owner_name || '—', role: 'PM', action: '当前在手', action_en: 'Currently holding' }
+          ]
+        };
+      }
       return TRAIL[task.id] || {
         pm: '',
         designer: '',
@@ -585,7 +629,8 @@
       return 2;
     }
     function subsOf(task) {
-      return (SUBTASKS[task.id] || []).slice().sort(function (a, b) {
+      var source = task && Array.isArray(task.subtasks) ? task.subtasks : (SUBTASKS[task.id] || []);
+      return source.slice().sort(function (a, b) {
         return subRank(a) - subRank(b);
       });
     }
@@ -597,7 +642,7 @@
     }
     function viewStatus(task) {
       var trail = trailOf(task);
-      var subs = SUBTASKS[task.id] || [];
+      var subs = subsOf(task);
       var stuck = subs.some(function (sub) { return sub.status === 'blocked' || sub.stuck; });
       if (task.status === 'done') return 'done';
       if (task.status === 'blocked' || stuck || (trail.unresolved_comms || 0) > 0) return 'blocked';
@@ -638,12 +683,17 @@
       if (!list.length) return '';
       var stats = subStats(list);
       var rows = list.map(function (sub, index) {
-        var st = sub.status || 'pending';
+        var stuck = sub.stuck || sub.status === 'blocked';
+        var st = stuck ? 'blocked' : (sub.status || 'pending');
         var on = openSub === index;
-        return '<button type="button" class="sub is-' + st + (sub.stuck ? ' is-stuck' : '') + (on ? ' is-open' : '') + '" data-sub="' + index + '">' +
+        var problem = stuck && (subNote(sub) || subTitle(sub))
+          ? '<span class="sub-problem">' + esc(t('late')) + ' · ' + esc(subNote(sub) || subTitle(sub)) + '</span>'
+          : '';
+        return '<button type="button" class="sub is-' + st + (stuck ? ' is-stuck' : '') + (on ? ' is-open' : '') + '" data-sub="' + index + '">' +
           '<i class="dot"></i>' +
           '<span><span class="sub-title">' + esc(subTitle(sub)) + '</span>' +
-          '<span class="sub-meta">' + esc(roleLabel(sub.role)) + ' · ' + esc(sub.owner || '—') + ' · ' + esc(t(st)) + '</span></span>' +
+          '<span class="sub-meta">' + esc(roleLabel(sub.role)) + ' · ' + esc(sub.owner || '—') + ' · ' + esc(t(st)) + '</span>' +
+          problem + '</span>' +
           '<span class="sub-hold">' + (sub.status === 'done' ? esc(t('done')) : esc(duration(sub.started_at))) + '</span>' +
           '</button>';
       }).join('');
@@ -727,14 +777,33 @@
       if (!maxSec) return 18;
       return Math.max(12, Math.round((sec / maxSec) * 100));
     }
+    function problemOf(task) {
+      var events = (trailOf(task).events || []).filter(function (ev) {
+        return ev.type === 'comm' && !ev.resolved && eventText(ev);
+      });
+      var late = events.filter(function (ev) { return ev.late; });
+      var pick = late.length ? late : events;
+      if (pick.length) return { late: !!pick[pick.length - 1].late, text: eventText(pick[pick.length - 1]) };
+      var subs = subsOf(task).filter(function (sub) {
+        return (sub.stuck || sub.status === 'blocked') && (subNote(sub) || subTitle(sub));
+      });
+      if (subs.length) return { late: true, text: subNote(subs[0]) || subTitle(subs[0]) };
+      return null;
+    }
+    function problemLabel(problem) {
+      if (!problem) return '';
+      return (problem.late ? t('late') : t('problem')) + ' · ' + problem.text;
+    }
     function projectCard(task, maxSec) {
       var status = viewStatus(task);
       var note = noteOf(task);
       var trail = trailOf(task);
       var holder = holderOf(task);
       var open = openId === task.id;
-      var alert = trail.unresolved_comms > 0
-        ? '<div class="alert"><span>' + esc(t('unresolved')) + '</span><strong>' + trail.unresolved_comms + ' ' + esc(t('times')) + '</strong></div>'
+      var problem = problemOf(task);
+      var alert = (trail.unresolved_comms > 0 || problem)
+        ? '<div class="alert"><span>' + esc(problem ? problemLabel(problem) : t('unresolved')) + '</span>' +
+          (trail.unresolved_comms ? '<strong>' + trail.unresolved_comms + ' ' + esc(t('times')) + '</strong>' : '') + '</div>'
         : '';
       var engLine = trail.handed
         ? esc(t('handedTo')) + ' · ' + esc(trail.eng || '—')
@@ -768,7 +837,8 @@
     }
     function fillSubDetail(task, sub) {
       var panel = document.getElementById('detail');
-      var status = sub.status || 'pending';
+      var stuck = sub.stuck || sub.status === 'blocked';
+      var status = stuck ? 'blocked' : (sub.status || 'pending');
       var note = subNote(sub);
       panel.className = 'detail is-open is-' + status;
       document.getElementById('detailBack').hidden = false;
@@ -785,7 +855,7 @@
         detailRow(roleLabel(sub.role) || t('owner'), sub.owner || '—') +
         detailRow(t('started'), updatedText(sub.started_at)) +
         detailRow(t('elapsed'), sub.status === 'done' ? t('done') : duration(sub.started_at)) +
-        detailRow(t('note'), note || t('noNote'), !note);
+        detailRow(t('problem'), note || t('noNote'), !note);
     }
     function fillDetail() {
       var task = taskById(openId);
@@ -813,12 +883,16 @@
       document.getElementById('detailStatus').innerHTML = '<i class="dot"></i><span>' + esc(t(status)) + '</span>';
       var alert = document.getElementById('detailAlert');
       var trailBox = document.getElementById('detailTrail');
-      var hasAlert = trail.unresolved_comms > 0;
+      var problem = problemOf(task);
+      var hasAlert = trail.unresolved_comms > 0 || !!problem;
       if (hasAlert) {
         alert.hidden = false;
         alert.classList.toggle('is-open', alertOpen);
         alert.setAttribute('aria-expanded', alertOpen ? 'true' : 'false');
-        alert.innerHTML = '<span>' + esc(t('unresolved')) + ' · ' + trail.unresolved_comms + ' ' + esc(t('times')) + '</span>' +
+        var label = problem
+          ? problemLabel(problem)
+          : t('unresolved') + ' · ' + trail.unresolved_comms + ' ' + t('times');
+        alert.innerHTML = '<span>' + esc(label) + '</span>' +
           '<span class="detail-alert-caret">' + esc(alertOpen ? t('collapse') : t('expand')) + '</span>';
       } else {
         alert.hidden = true;
@@ -837,7 +911,7 @@
       }
       var events = (trail.events || []).slice().sort(function (a, b) { return Number(a.at) - Number(b.at); });
       trailBox.innerHTML =
-        '<h3>' + esc(t('trail')) + ' · ' + esc(t('demo')) + '</h3>' +
+        '<h3>' + esc(t('trail')) + (cache && cache.linked ? '' : ' · ' + esc(t('demo'))) + '</h3>' +
         events.map(function (ev) {
           var who = ev.to ? (esc(ev.actor) + ' → ' + esc(ev.to)) : esc(ev.actor || '—');
           var role = ev.to_role ? (esc(roleLabel(ev.role)) + ' → ' + esc(roleLabel(ev.to_role))) : esc(roleLabel(ev.role));
@@ -860,6 +934,7 @@
         detailRow(t('started'), updatedText(holder.since)) +
         detailRow(t('elapsed'), duration(holder.since)) +
         detailRow(t('updated'), updatedText(task.updated_at)) +
+        detailRow(t('problem'), problem ? problem.text : t('noNote'), !problem) +
         detailRow(t('note'), note || t('noNote'), !note);
     }
     function openDetail(id) {
@@ -916,6 +991,7 @@
       document.getElementById('foot').textContent = t('foot');
       document.getElementById('updatedLabel').textContent = t('updated');
       document.getElementById('lang').textContent = t('lang');
+      paintScheme();
       document.title = 'Symbion · ' + t('title');
       if (!cache) return;
       document.getElementById('updated').textContent = updatedText(cache.last_updated);
@@ -950,7 +1026,27 @@
       cache = enrichPayload(SNAPSHOT);
       paint();
     }
+    var LINK_KEY = 'symbion-task-link-v1';
+    function readLink() {
+      try {
+        var raw = localStorage.getItem(LINK_KEY);
+        if (!raw) return null;
+        var data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.tasks) || !data.tasks.length) return null;
+        return data;
+      } catch (err) { return null; }
+    }
+    function linkedPayload(data) {
+      return {
+        ok: true,
+        linked: true,
+        last_updated: data.last_updated,
+        counts: data.counts,
+        tasks: data.tasks.filter(function (task) { return !Number(task.is_archived); })
+      };
+    }
     function load() {
+      var linked = readLink();
       var url = location.protocol === 'file:'
         ? 'https://www.symbionspace.com/task/api.php?action=list'
         : '/api.php?action=list';
@@ -958,12 +1054,39 @@
         if (!res.ok) throw new Error('bad');
         return res.json();
       }).then(function (data) {
-        cache = enrichPayload(data);
+        var rich = (data.tasks || []).some(function (task) { return task && task.trail; });
+        if (rich) cache = enrichPayload(data);
+        else if (linked) cache = linkedPayload(linked);
+        else cache = enrichPayload(data);
         paint();
       }).catch(function () {
+        if (linked) { cache = linkedPayload(linked); paint(); return; }
         if (!cache) showSnapshot();
       });
     }
+    window.addEventListener('storage', function (event) {
+      if (event.key === LINK_KEY) load();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) load();
+    });
+    function paintScheme() {
+      var night = document.documentElement.dataset.scheme === 'night';
+      var btn = document.getElementById('schemeBtn');
+      btn.setAttribute('aria-label', night ? t('schemeDay') : t('schemeNight'));
+      btn.setAttribute('aria-pressed', night ? 'true' : 'false');
+    }
+    document.getElementById('schemeBtn').addEventListener('click', function () {
+      var next = document.documentElement.dataset.scheme === 'night' ? 'day' : 'night';
+      try { localStorage.setItem('symbion-scheme', next); } catch (err) {}
+      applyScheme();
+      paintScheme();
+    });
+    window.addEventListener('storage', function (event) {
+      if (event.key !== 'symbion-scheme') return;
+      applyScheme();
+      paintScheme();
+    });
     document.getElementById('lang').addEventListener('click', function () {
       lang = lang === 'zh' ? 'en' : 'zh';
       paint();
