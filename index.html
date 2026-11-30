@@ -68,7 +68,11 @@
       align-items: end; column-gap: 24px; row-gap: 12px; margin-bottom: 24px;
     }
     .brand-block { grid-area: brand; min-width: 0; }
-    .header-aside { grid-area: aside; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .header-aside {
+      grid-area: aside; display: flex; flex-direction: row; align-items: center; justify-content: flex-end;
+      gap: 12px; margin-left: auto;
+    }
+    .meta-block { text-align: right; }
     h1 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.35; text-wrap: balance; }
     .brand-name { display: block; color: var(--ink); }
     .title-line { display: block; margin-top: 2px; }
@@ -259,8 +263,7 @@
       .page.is-detail .page-inner { width: 100%; margin-right: 0; }
       .site-header { column-gap: 12px; row-gap: 12px; margin: 0 16px 16px; }
       .search { width: 100%; }
-      .header-aside { flex-direction: row; align-items: center; gap: 10px; }
-      .meta-block { text-align: right; }
+      .header-aside { gap: 10px; }
       #board { margin: 0 16px; }
       .footer-note { margin: 16px 16px 0; }
       .detail-scrim {
@@ -301,11 +304,11 @@
           </h1>
         </div>
         <div class="header-aside">
-          <button type="button" class="capsule" id="lang">EN</button>
           <div class="meta-block">
             <span class="meta-label" id="updatedLabel">最后更新</span>
             <strong class="meta-value" id="updated">—</strong>
           </div>
+          <button type="button" class="capsule" id="lang">EN</button>
         </div>
         <input class="search" id="search" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="搜索部门、项目、工程、沟通…" aria-label="搜索" />
       </header>
