@@ -570,7 +570,11 @@
       return ev.action || '';
     }
     function subsOf(task) {
-      return SUBTASKS[task.id] || [];
+      return (SUBTASKS[task.id] || []).slice().sort(function (a, b) {
+        var sa = STATUS_RANK[a.status] != null ? STATUS_RANK[a.status] : 9;
+        var sb = STATUS_RANK[b.status] != null ? STATUS_RANK[b.status] : 9;
+        return sa - sb;
+      });
     }
     function subTitle(sub) {
       if (lang === 'en' && sub.title_en) return sub.title_en;
