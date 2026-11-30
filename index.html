@@ -339,6 +339,7 @@
           <input class="search" id="search" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="搜索部门、项目、工程、沟通…" aria-label="搜索" />
           <div class="filters" id="filters" role="group" aria-label="筛选">
             <button type="button" class="filter is-on" data-filter="all">全部</button>
+            <button type="button" class="filter" data-filter="latest">最新</button>
             <button type="button" class="filter" data-filter="blocked">阻塞</button>
             <button type="button" class="filter" data-filter="handed">已移交</button>
             <button type="button" class="filter" data-filter="waiting">未移交</button>
@@ -497,7 +498,7 @@
         underHour: '不到1小时', minute: '分钟', hour: '小时', day: '天', unknownDept: '未写部门',
         pm: 'PM', designer: '设计师', eng: '工程', handedTo: '已移交工程', notHanded: '尚未移交工程',
         unresolved: '移交沟通仍未解决', times: '次', demo: '预览留痕', expand: '展开', collapse: '收起',
-        fAll: '全部', fBlocked: '阻塞', fHanded: '已移交', fWaiting: '未移交',
+        fAll: '全部', fLatest: '最新', fBlocked: '阻塞', fHanded: '已移交', fWaiting: '未移交',
         subs: '小任务', subProgress: '已完成', subStuck: '卡在工程', holdingSub: '在手'
       },
       en: {
@@ -510,7 +511,7 @@
         underHour: '< 1h', minute: 'm', hour: 'h', day: 'd', unknownDept: 'No department',
         pm: 'PM', designer: 'Design', eng: 'Engineering', handedTo: 'Handed to engineering', notHanded: 'Not handed to engineering yet',
         unresolved: 'Follow-ups still unresolved', times: '×', demo: 'Preview trail', expand: 'Open', collapse: 'Close',
-        fAll: 'All', fBlocked: 'Blocked', fHanded: 'Handed', fWaiting: 'Not handed',
+        fAll: 'All', fLatest: 'Latest', fBlocked: 'Blocked', fHanded: 'Handed', fWaiting: 'Not handed',
         subs: 'Subtasks', subProgress: 'done', subStuck: 'Stuck with eng', holdingSub: 'Holding'
       }
     };
@@ -619,7 +620,14 @@
     var alertOpen = false;
     var query = '';
     var facet = 'all';
-    var FACETS = { all: 'fAll', blocked: 'fBlocked', handed: 'fHanded', waiting: 'fWaiting' };
+    var FACETS = { all: 'fAll', latest: 'fLatest', blocked: 'fBlocked', handed: 'fHanded', waiting: 'fWaiting' };
+    function latestAt(task) {
+      var latest = Number(task.updated_at || task.created_at || 0);
+      (trailOf(task).events || []).forEach(function (ev) {
+        if (Number(ev.at) > latest) latest = Number(ev.at);
+      });
+      return latest;
+    }
     function haystack(task) {
       var trail = trailOf(task);
       var bits = [
@@ -648,6 +656,7 @@
       return haystack(task).indexOf(query) !== -1;
     }
     function sortProjects(a, b) {
+      if (facet === 'latest') return latestAt(b) - latestAt(a) || elapsedSec(b.created_at) - elapsedSec(a.created_at);
       var ta = trailOf(a).unresolved_comms || 0;
       var tb = trailOf(b).unresolved_comms || 0;
       if (tb !== ta) return tb - ta;
