@@ -461,6 +461,7 @@
       }
     };
     function enrichTask(task) {
+      if (task && task.trail) return task;
       var demo = DEMO[task.id];
       if (!demo) return task;
       var next = {};
@@ -563,6 +564,24 @@
       return String(task.owner_department || '').trim() || t('unknownDept');
     }
     function trailOf(task) {
+      var raw = task && task.trail;
+      if (raw && (raw.pm || raw.designer || raw.eng || raw.handed || (raw.events && raw.events.length))) {
+        var events = raw.events || [];
+        var comms = events.filter(function (ev) { return ev.type === 'comm'; });
+        var unresolved = comms.length
+          ? comms.filter(function (ev) { return !ev.resolved; }).length
+          : (Number(raw.unresolved_comms) || 0);
+        return {
+          pm: raw.pm || '',
+          designer: raw.designer || '',
+          eng: raw.eng || '',
+          handed: !!raw.handed,
+          unresolved_comms: unresolved,
+          events: events.length ? events : [
+            { type: 'hold', at: task.created_at, actor: raw.pm || task.owner_name || '—', role: 'PM', action: '当前在手', action_en: 'Currently holding' }
+          ]
+        };
+      }
       return TRAIL[task.id] || {
         pm: '',
         designer: '',
@@ -585,7 +604,8 @@
       return 2;
     }
     function subsOf(task) {
-      return (SUBTASKS[task.id] || []).slice().sort(function (a, b) {
+      var source = task && Array.isArray(task.subtasks) ? task.subtasks : (SUBTASKS[task.id] || []);
+      return source.slice().sort(function (a, b) {
         return subRank(a) - subRank(b);
       });
     }
@@ -597,7 +617,7 @@
     }
     function viewStatus(task) {
       var trail = trailOf(task);
-      var subs = SUBTASKS[task.id] || [];
+      var subs = subsOf(task);
       var stuck = subs.some(function (sub) { return sub.status === 'blocked' || sub.stuck; });
       if (task.status === 'done') return 'done';
       if (task.status === 'blocked' || stuck || (trail.unresolved_comms || 0) > 0) return 'blocked';
