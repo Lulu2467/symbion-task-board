@@ -310,8 +310,37 @@
     setInterval(applyScheme, 60000);
     var lang = 'zh';
     var cache = null;
-    var SNAPSHOT = {"ok":true,"tasks":[{"id":3,"title":"任务001","title_en":"Task 001","owner_name":"武兆钦","owner_department":"武汉办公室","status":"running","created_at":1795974501,"last_note":"","last_note_en":"","updated_at":1796018977,"is_archived":0,"sort_order":1},{"id":4,"title":"任务002","title_en":"Task002","owner_name":"陈锦","owner_department":"武汉办公室","status":"running","created_at":1795974521,"last_note":"","last_note_en":"","updated_at":1796018977,"is_archived":0,"sort_order":2},{"id":5,"title":"任务003","title_en":"Task 003","owner_name":"杨心玥","owner_department":"武汉办公室","status":"running","created_at":1795974539,"last_note":"","last_note_en":"","updated_at":1796018977,"is_archived":0,"sort_order":3}],"last_updated":1796018977,"counts":{"pending":0,"running":3,"blocked":0,"done":0}};
-    /* Preview overlay: live API has no handoff/comms yet. Keys by task id. */
+    /* Preview copy: simulates real use. Live API still drives ids/owners/times; text overlays by id. */
+    var DEMO = {
+      3: {
+        title: 'Cosmo 召唤入口联调',
+        title_en: 'Cosmo summon entry integration',
+        last_note: '工程回「下午看」，但包还没出；设计稿已定稿。',
+        last_note_en: 'Eng said they would look this afternoon; build still missing. Design is final.'
+      },
+      4: {
+        title: '官网中文站日夜切换验收',
+        title_en: 'Chinese site day/night switch QA',
+        last_note: '白天配色已过；黑夜对比度工程还没改。',
+        last_note_en: 'Day palette signed off; night contrast still not patched.'
+      },
+      5: {
+        title: 'Research Hub 列表筛选视觉',
+        title_en: 'Research Hub filter visual',
+        last_note: '筛选条间距和空态文案还在改，明早给 PM 过一眼再交工程。',
+        last_note_en: 'Filter spacing and empty copy still in progress; PM review tomorrow before eng.'
+      }
+    };
+    var SNAPSHOT = {
+      ok: true,
+      tasks: [
+        { id: 3, title: 'Cosmo 召唤入口联调', title_en: 'Cosmo summon entry integration', owner_name: '武兆钦', owner_department: '武汉办公室', status: 'running', created_at: 1795974501, last_note: '工程回「下午看」，但包还没出；设计稿已定稿。', last_note_en: 'Eng said they would look this afternoon; build still missing. Design is final.', updated_at: 1796018977, is_archived: 0, sort_order: 1 },
+        { id: 4, title: '官网中文站日夜切换验收', title_en: 'Chinese site day/night switch QA', owner_name: '陈锦', owner_department: '武汉办公室', status: 'running', created_at: 1795974521, last_note: '白天配色已过；黑夜对比度工程还没改。', last_note_en: 'Day palette signed off; night contrast still not patched.', updated_at: 1796018977, is_archived: 0, sort_order: 2 },
+        { id: 5, title: 'Research Hub 列表筛选视觉', title_en: 'Research Hub filter visual', owner_name: '杨心玥', owner_department: '武汉办公室', status: 'running', created_at: 1795974539, last_note: '筛选条间距和空态文案还在改，明早给 PM 过一眼再交工程。', last_note_en: 'Filter spacing and empty copy still in progress; PM review tomorrow before eng.', updated_at: 1796018977, is_archived: 0, sort_order: 3 }
+      ],
+      last_updated: 1796018977,
+      counts: { pending: 0, running: 3, blocked: 0, done: 0 }
+    };
     var TRAIL = {
       3: {
         pm: '武兆钦',
@@ -320,12 +349,12 @@
         handed: true,
         unresolved_comms: 3,
         events: [
-          { type: 'hold', at: 1795974501, actor: '武兆钦', role: 'PM', action: '立项并写下需求', action_en: 'Opened the brief as PM' },
-          { type: 'hold', at: 1795978000, actor: '杨心玥', role: '设计师', action: '设计介入', action_en: 'Design joined' },
-          { type: 'handoff', at: 1795981200, actor: '武兆钦', role: 'PM', to: '工程侧', to_role: '工程', action: '移交给工程', action_en: 'Handed off to engineering' },
-          { type: 'comm', at: 1795992000, actor: '武兆钦', role: 'PM', to: '工程侧', action: '第 1 次催办，仍未解决', action_en: 'Follow-up 1, still open' },
-          { type: 'comm', at: 1796002800, actor: '武兆钦', role: 'PM', to: '工程侧', action: '第 2 次催办，仍未解决', action_en: 'Follow-up 2, still open' },
-          { type: 'comm', at: 1796013600, actor: '武兆钦', role: 'PM', to: '工程侧', action: '第 3 次催办，仍未解决', action_en: 'Follow-up 3, still open' }
+          { type: 'hold', at: 1795974501, actor: '武兆钦', role: 'PM', action: '写清召唤入口验收点：点击热区、加载态、失败重试', action_en: 'Wrote acceptance: hit area, loading, retry' },
+          { type: 'hold', at: 1795978000, actor: '杨心玥', role: '设计师', action: '补齐暗色态按钮与错误提示视觉', action_en: 'Finished dark-mode button and error visuals' },
+          { type: 'handoff', at: 1795981200, actor: '武兆钦', role: 'PM', to: '工程侧', to_role: '工程', action: '交工程联调，附 Figma 与验收清单', action_en: 'Handed to eng with Figma and checklist' },
+          { type: 'comm', at: 1795992000, actor: '武兆钦', role: 'PM', to: '工程侧', action: '群里问进度：失败重试还没接上，工程说下午看', action_en: 'Asked in chat: retry still missing; eng said afternoon' },
+          { type: 'comm', at: 1796002800, actor: '武兆钦', role: 'PM', to: '工程侧', action: '二次催：测试包未出，阻塞设计走查', action_en: 'Second nudge: no build, blocking design QA' },
+          { type: 'comm', at: 1796013600, actor: '武兆钦', role: 'PM', to: '工程侧', action: '三次催：今天必须给可点包，否则明日评审延期', action_en: 'Third nudge: need a clickable build today or review slips' }
         ]
       },
       4: {
@@ -335,23 +364,41 @@
         handed: true,
         unresolved_comms: 1,
         events: [
-          { type: 'hold', at: 1795974521, actor: '陈锦', role: 'PM', action: '立项并写下需求', action_en: 'Opened the brief as PM' },
-          { type: 'hold', at: 1795979000, actor: '杨心玥', role: '设计师', action: '设计介入', action_en: 'Design joined' },
-          { type: 'handoff', at: 1795984800, actor: '陈锦', role: 'PM', to: '工程侧', to_role: '工程', action: '移交给工程', action_en: 'Handed off to engineering' },
-          { type: 'comm', at: 1796010000, actor: '陈锦', role: 'PM', to: '工程侧', action: '第 1 次催办，仍未解决', action_en: 'Follow-up 1, still open' }
+          { type: 'hold', at: 1795974521, actor: '陈锦', role: 'PM', action: '排期日夜切换验收，锁定对比度标准', action_en: 'Scheduled day/night QA with contrast bar' },
+          { type: 'hold', at: 1795979000, actor: '杨心玥', role: '设计师', action: '标出黑夜正文与描边不够对比的位置', action_en: 'Marked night text/border contrast fails' },
+          { type: 'handoff', at: 1795984800, actor: '陈锦', role: 'PM', to: '工程侧', to_role: '工程', action: '交工程改 token，白天已签收', action_en: 'Handed token fixes; day signed off' },
+          { type: 'comm', at: 1796010000, actor: '陈锦', role: 'PM', to: '工程侧', action: '催一次：黑夜 #8b9198 正文仍未提亮，截图已发群', action_en: 'One nudge: night body #8b9198 still too dim; shot in chat' }
         ]
       },
       5: {
-        pm: '',
+        pm: '陈锦',
         designer: '杨心玥',
         eng: '',
         handed: false,
         unresolved_comms: 0,
         events: [
-          { type: 'hold', at: 1795974539, actor: '杨心玥', role: '设计师', action: '设计侧整理中，尚未移交工程', action_en: 'Still with design, not handed to engineering yet' }
+          { type: 'hold', at: 1795974539, actor: '杨心玥', role: '设计师', action: '在改筛选条间距与空态文案，未交工程', action_en: 'Tweaking filter spacing and empty copy; not handed yet' },
+          { type: 'hold', at: 1796000400, actor: '陈锦', role: 'PM', action: '约明早过一眼视觉，通过后再移交工程', action_en: 'PM review tomorrow morning, then hand to eng' }
         ]
       }
     };
+    function enrichTask(task) {
+      var demo = DEMO[task.id];
+      if (!demo) return task;
+      var next = {};
+      for (var key in task) next[key] = task[key];
+      for (var d in demo) next[d] = demo[d];
+      return next;
+    }
+    function enrichPayload(data) {
+      if (!data || !data.tasks) return data;
+      return {
+        ok: data.ok,
+        last_updated: data.last_updated,
+        counts: data.counts,
+        tasks: data.tasks.map(enrichTask)
+      };
+    }
     var COPY = {
       zh: {
         title: 'AI PM 工程催办', search: '搜索部门、项目、工程、沟通…', updated: '最后更新', lang: 'EN',
@@ -647,7 +694,7 @@
         document.getElementById('board').innerHTML = '<p class="empty-state">' + esc(t('fail')) + '</p>';
         return;
       }
-      cache = SNAPSHOT;
+      cache = enrichPayload(SNAPSHOT);
       paint();
     }
     function load() {
@@ -658,7 +705,7 @@
         if (!res.ok) throw new Error('bad');
         return res.json();
       }).then(function (data) {
-        cache = data;
+        cache = enrichPayload(data);
         paint();
       }).catch(function () {
         if (!cache) showSnapshot();
