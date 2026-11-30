@@ -160,6 +160,28 @@
     .is-done .rail > i { background: #9aa09b; }
     .stamp { display: block; margin-top: 8px; color: var(--ink-2); font-size: 13px; font-weight: 400; }
     .did { display: block; margin-top: 6px; color: var(--ink-2); font-size: 13px; font-weight: 400; }
+    .subs {
+      display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding-top: 10px;
+      border-top: 1px solid rgba(60, 122, 148, .14);
+    }
+    html[data-scheme="night"] .subs { border-top-color: rgba(255, 255, 255, .12); }
+    .subs-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      color: var(--ink-2); font-size: 13px; font-weight: 500;
+    }
+    .subs-head b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+    .sub {
+      display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; align-items: start;
+      padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, .72);
+      font-size: 13px;
+    }
+    html[data-scheme="night"] .sub { background: rgba(255, 255, 255, .06); }
+    .sub.is-stuck { background: var(--warn-bg); }
+    .sub .dot { margin-top: 4px; }
+    .sub-title { display: block; font-weight: 600; color: var(--ink); line-height: 1.35; }
+    .sub-meta { display: block; margin-top: 2px; color: var(--ink-2); font-weight: 400; }
+    .sub-hold { flex: none; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sub.is-stuck .sub-hold { color: var(--warn); font-weight: 650; }
     .quiet { margin: 0; padding: 4px 4px 0; color: var(--ink-2); font-size: 13px; }
     .empty-state {
       margin: 0; padding: 28px 16px; text-align: center; color: var(--ink-2); font-size: 13px;
@@ -221,6 +243,14 @@
     .detail-list dt { margin: 0; color: var(--ink-2); font-size: 13px; font-weight: 500; }
     .detail-list dd { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; }
     .detail-list dd.is-quiet { color: var(--ink-2); font-weight: 400; }
+    .detail-subs {
+      margin: 8px 0 0; padding: 12px; border-radius: 8px; background: #f4f8fa; overflow: auto;
+    }
+    html[data-scheme="night"] .detail-subs { background: rgba(255, 255, 255, .05); }
+    .detail-subs h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+    .detail-subs .sub { background: #fff; margin-top: 6px; }
+    html[data-scheme="night"] .detail-subs .sub { background: rgba(255, 255, 255, .06); }
+    .detail-subs .sub:first-of-type { margin-top: 0; }
     .detail-scrim { display: none; }
     @media (max-width: 900px) {
       .page-inner { width: min(920px, calc(100% - 48px)); }
@@ -294,6 +324,7 @@
       <p class="detail-status" id="detailStatus"></p>
       <button type="button" class="detail-alert" id="detailAlert" hidden aria-expanded="false"></button>
       <div class="detail-comms" id="detailComms" hidden></div>
+      <div class="detail-subs" id="detailSubs"></div>
       <div class="detail-trail" id="detailTrail"></div>
       <dl class="detail-list" id="detailList"></dl>
     </aside>
@@ -399,6 +430,24 @@
         tasks: data.tasks.map(enrichTask)
       };
     }
+    var SUBTASKS = {
+      3: [
+        { title: '召唤按钮热区与加载态', title_en: 'Summon hit area & loading', owner: '工程侧', role: '工程', status: 'blocked', started_at: 1795981200, stuck: true },
+        { title: '失败重试与错误文案', title_en: 'Retry & error copy', owner: '工程侧', role: '工程', status: 'pending', started_at: 1795981200, stuck: true },
+        { title: '暗色态按钮视觉', title_en: 'Dark-mode button visuals', owner: '杨心玥', role: '设计师', status: 'done', started_at: 1795978000, stuck: false },
+        { title: '验收清单与走查', title_en: 'Acceptance checklist', owner: '武兆钦', role: 'PM', status: 'running', started_at: 1796002800, stuck: false }
+      ],
+      4: [
+        { title: '白天配色 token 签收', title_en: 'Day palette token sign-off', owner: '陈锦', role: 'PM', status: 'done', started_at: 1795974521, stuck: false },
+        { title: '黑夜正文对比度提亮', title_en: 'Night body contrast lift', owner: '工程侧', role: '工程', status: 'blocked', started_at: 1795984800, stuck: true },
+        { title: '描边与分割线标注', title_en: 'Border & divider callouts', owner: '杨心玥', role: '设计师', status: 'done', started_at: 1795979000, stuck: false }
+      ],
+      5: [
+        { title: '筛选条间距', title_en: 'Filter bar spacing', owner: '杨心玥', role: '设计师', status: 'running', started_at: 1795974539, stuck: false },
+        { title: '空态文案', title_en: 'Empty-state copy', owner: '杨心玥', role: '设计师', status: 'running', started_at: 1796000400, stuck: false },
+        { title: 'PM 过一眼后再交工程', title_en: 'PM review before eng handoff', owner: '陈锦', role: 'PM', status: 'pending', started_at: 1796000400, stuck: false }
+      ]
+    };
     var COPY = {
       zh: {
         title: 'AI PM 工程催办', search: '搜索部门、项目、工程、沟通…', updated: '最后更新', lang: 'EN',
@@ -409,7 +458,8 @@
         projects: '个项目', empty: '还没有项目', fail: '没有读到任务，请稍后再打开。',
         underHour: '不到1小时', minute: '分钟', hour: '小时', day: '天', unknownDept: '未写部门',
         pm: 'PM', designer: '设计师', eng: '工程', handedTo: '已移交工程', notHanded: '尚未移交工程',
-        unresolved: '移交沟通仍未解决', times: '次', demo: '预览留痕', expand: '展开', collapse: '收起'
+        unresolved: '移交沟通仍未解决', times: '次', demo: '预览留痕', expand: '展开', collapse: '收起',
+        subs: '小任务', subProgress: '已完成', subStuck: '卡在工程', holdingSub: '在手'
       },
       en: {
         title: 'AI PM Engineering Chase', search: 'Search departments, projects, engineering…', updated: 'Updated', lang: '中文',
@@ -420,7 +470,8 @@
         projects: 'projects', empty: 'No projects yet', fail: 'The task list did not load. Open it again in a moment.',
         underHour: '< 1h', minute: 'm', hour: 'h', day: 'd', unknownDept: 'No department',
         pm: 'PM', designer: 'Design', eng: 'Engineering', handedTo: 'Handed to engineering', notHanded: 'Not handed to engineering yet',
-        unresolved: 'Follow-ups still unresolved', times: '×', demo: 'Preview trail', expand: 'Open', collapse: 'Close'
+        unresolved: 'Follow-ups still unresolved', times: '×', demo: 'Preview trail', expand: 'Open', collapse: 'Close',
+        subs: 'Subtasks', subProgress: 'done', subStuck: 'Stuck with eng', holdingSub: 'Holding'
       }
     };
     var STATUS_RANK = { blocked: 0, running: 1, pending: 2, done: 3 };
@@ -478,6 +529,41 @@
       if (lang === 'en' && ev.action_en) return ev.action_en;
       return ev.action || '';
     }
+    function subsOf(task) {
+      return SUBTASKS[task.id] || [];
+    }
+    function subTitle(sub) {
+      if (lang === 'en' && sub.title_en) return sub.title_en;
+      return sub.title || '';
+    }
+    function subStats(list) {
+      var done = 0;
+      var stuck = 0;
+      list.forEach(function (sub) {
+        if (sub.status === 'done') done += 1;
+        if (sub.stuck) stuck += 1;
+      });
+      return { total: list.length, done: done, stuck: stuck };
+    }
+    function renderSubs(list, forDetail) {
+      if (!list.length) return '';
+      var stats = subStats(list);
+      var head = '<div class="subs-head"><span>' + esc(t('subs')) + '</span><b>' + stats.done + '/' + stats.total +
+        (stats.stuck ? ' · ' + stats.stuck + ' ' + esc(t('subStuck')) : '') + '</b></div>';
+      var rows = list.map(function (sub) {
+        var st = sub.status || 'pending';
+        return '<div class="sub is-' + st + (sub.stuck ? ' is-stuck' : '') + '">' +
+          '<i class="dot"></i>' +
+          '<span><span class="sub-title">' + esc(subTitle(sub)) + '</span>' +
+          '<span class="sub-meta">' + esc(sub.role || '') + ' · ' + esc(sub.owner || '—') + ' · ' + esc(t(st)) + '</span></span>' +
+          '<span class="sub-hold">' + (sub.status === 'done' ? esc(t('done')) : esc(duration(sub.started_at))) + '</span>' +
+          '</div>';
+      }).join('');
+      if (forDetail) {
+        return '<h3>' + esc(t('subs')) + ' · ' + stats.done + '/' + stats.total + '</h3>' + rows;
+      }
+      return '<div class="subs">' + head + rows + '</div>';
+    }
     var openId = null;
     var alertOpen = false;
     var query = '';
@@ -489,6 +575,9 @@
       ];
       (trail.events || []).forEach(function (ev) {
         bits.push(ev.actor, ev.to, ev.action, ev.action_en, ev.role, ev.to_role);
+      });
+      subsOf(task).forEach(function (sub) {
+        bits.push(sub.title, sub.title_en, sub.owner, sub.role);
       });
       return bits.join(' ').toLowerCase();
     }
@@ -554,6 +643,7 @@
         '<span class="rail" aria-hidden="true"><i style="width:' + barWidth(task, maxSec) + '%"></i></span>' +
         '<span class="stamp">' + esc(updatedText(task.created_at)) + ' → ' + esc(t('still')) + '</span>' +
         (note ? '<span class="did">' + esc(note) + '</span>' : '') +
+        renderSubs(subsOf(task), false) +
         '</button>';
     }
     function taskById(id) {
@@ -601,6 +691,15 @@
         commsBox.classList.remove('is-open');
         commsBox.innerHTML = '';
         alertOpen = false;
+      }
+      var subs = subsOf(task);
+      var subsBox = document.getElementById('detailSubs');
+      if (subs.length) {
+        subsBox.hidden = false;
+        subsBox.innerHTML = renderSubs(subs, true);
+      } else {
+        subsBox.hidden = true;
+        subsBox.innerHTML = '';
       }
       var events = (trail.events || []).slice().sort(function (a, b) { return Number(a.at) - Number(b.at); });
       document.getElementById('detailTrail').innerHTML =
