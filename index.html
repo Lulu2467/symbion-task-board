@@ -271,6 +271,7 @@
     .detail-subs .sub:first-of-type { margin-top: 0; }
     #detailBack[hidden] { display: none !important; }
     .detail-scrim { display: none; }
+    .sheet-handle { display: none; }
     @media (max-width: 900px) {
       .page-inner { width: min(920px, calc(100% - 48px)); }
     }
@@ -302,11 +303,13 @@
         box-shadow: 0 -12px 40px -20px rgba(24, 51, 71, .35);
       }
       .detail.is-open { transform: none; }
-      .detail::before {
-        content: ""; display: block; width: 36px; height: 4px; margin: 0 auto 12px;
-        border-radius: 999px; background: #c5d4de;
+      .detail.is-dragging { transition: none; }
+      .sheet-handle {
+        display: flex; align-items: center; justify-content: center;
+        height: 28px; margin: -6px 0 4px; touch-action: none; cursor: grab;
       }
-      html[data-scheme="night"] .detail::before { background: rgba(255, 255, 255, .28); }
+      .sheet-handle i { width: 36px; height: 4px; border-radius: 999px; background: #c5d4de; }
+      html[data-scheme="night"] .sheet-handle i { background: rgba(255, 255, 255, .28); }
       .detail-list div { grid-template-columns: 84px minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -347,6 +350,7 @@
     </div>
     <div class="detail-scrim" id="detailScrim" aria-hidden="true"></div>
     <aside class="detail" id="detail" role="dialog" aria-modal="false" aria-labelledby="detailTitle" aria-hidden="true">
+      <div class="sheet-handle" id="sheetHandle" aria-hidden="true"><i></i></div>
       <div class="detail-top">
         <div>
           <button type="button" class="capsule" id="detailBack" hidden>返回</button>
@@ -939,6 +943,36 @@
       alertOpen = !alertOpen;
       fillDetail();
     });
+    (function () {
+      var handle = document.getElementById('sheetHandle');
+      var panel = document.getElementById('detail');
+      var startY = 0;
+      var dragY = 0;
+      var dragging = false;
+      function mobile() { return window.matchMedia('(max-width: 720px)').matches; }
+      handle.addEventListener('pointerdown', function (event) {
+        if (!mobile() || !panel.classList.contains('is-open')) return;
+        dragging = true;
+        startY = event.clientY;
+        dragY = 0;
+        panel.classList.add('is-dragging');
+        handle.setPointerCapture(event.pointerId);
+      });
+      handle.addEventListener('pointermove', function (event) {
+        if (!dragging) return;
+        dragY = Math.max(0, event.clientY - startY);
+        panel.style.transform = 'translateY(' + dragY + 'px)';
+      });
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        panel.classList.remove('is-dragging');
+        panel.style.transform = '';
+        if (dragY > 72) closeDetail();
+      }
+      handle.addEventListener('pointerup', endDrag);
+      handle.addEventListener('pointercancel', endDrag);
+    })();
     document.getElementById('detailClose').addEventListener('click', function (event) {
       event.stopPropagation();
       closeDetail();
