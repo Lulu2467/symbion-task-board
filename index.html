@@ -159,7 +159,9 @@
       margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--warn-bg);
       color: var(--warn); font-size: 13px; font-weight: 600;
     }
-    .alert strong { font-variant-numeric: tabular-nums; }
+    .alert strong { font-variant-numeric: tabular-nums; flex: none; }
+    .alert span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .sub-problem { display: block; margin-top: 2px; color: var(--warn); font-weight: 600; }
     .hold {
       display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
       margin: 10px 0 0; color: #3c7a94; font-size: 13px; font-weight: 600;
@@ -432,7 +434,7 @@
           { type: 'handoff', at: 1795981200, actor: '武兆钦', role: 'PM', to: '工程侧', to_role: '工程', action: '交工程联调，附 Figma 与验收清单', action_en: 'Handed to eng with Figma and checklist' },
           { type: 'comm', at: 1795992000, actor: '武兆钦', role: 'PM', to: '工程侧', action: '群里问进度：失败重试还没接上，工程说下午看', action_en: 'Asked in chat: retry still missing; eng said afternoon' },
           { type: 'comm', at: 1796002800, actor: '武兆钦', role: 'PM', to: '工程侧', action: '二次催：测试包未出，阻塞设计走查', action_en: 'Second nudge: no build, blocking design QA' },
-          { type: 'comm', at: 1796013600, actor: '武兆钦', role: 'PM', to: '工程侧', action: '三次催：今天必须给可点包，否则明日评审延期', action_en: 'Third nudge: need a clickable build today or review slips' }
+          { type: 'comm', at: 1796013600, actor: '武兆钦', role: 'PM', to: '工程侧', action: '三次催：今天必须给可点包，否则明日评审延期', action_en: 'Third nudge: need a clickable build today or review slips', late: true }
         ]
       },
       4: {
@@ -445,7 +447,7 @@
           { type: 'hold', at: 1795974521, actor: '陈锦', role: 'PM', action: '排期日夜切换验收，锁定对比度标准', action_en: 'Scheduled day/night QA with contrast bar' },
           { type: 'hold', at: 1795979000, actor: '杨心玥', role: '设计师', action: '标出黑夜正文与描边不够对比的位置', action_en: 'Marked night text/border contrast fails' },
           { type: 'handoff', at: 1795984800, actor: '陈锦', role: 'PM', to: '工程侧', to_role: '工程', action: '交工程改 token，白天已签收', action_en: 'Handed token fixes; day signed off' },
-          { type: 'comm', at: 1796010000, actor: '陈锦', role: 'PM', to: '工程侧', action: '催一次：黑夜 #8b9198 正文仍未提亮，截图已发群', action_en: 'One nudge: night body #8b9198 still too dim; shot in chat' }
+          { type: 'comm', at: 1796010000, actor: '陈锦', role: 'PM', to: '工程侧', action: '催一次：黑夜 #8b9198 正文仍未提亮，截图已发群', action_en: 'One nudge: night body #8b9198 still too dim; shot in chat', late: true }
         ]
       },
       5: {
@@ -508,7 +510,8 @@
         pm: 'PM', designer: '设计师', eng: '工程', handedTo: '已移交工程', notHanded: '尚未移交工程',
         unresolved: '移交沟通仍未解决', times: '次', demo: '预览留痕', expand: '展开', collapse: '收起',
         fAll: '全部', fLatest: '最新', fBlocked: '阻塞', fHanded: '已移交', fWaiting: '未移交',
-        subs: '小任务', subProgress: '已完成', subStuck: '卡在工程', holdingSub: '在手'
+        subs: '小项目', subProgress: '已完成', subStuck: '还没做完', holdingSub: '在手',
+        late: '工程拖欠', problem: '问题'
       },
       en: {
         title: 'Project Progress', search: 'Search departments, projects, engineering…', updated: 'Updated', lang: '中文',
@@ -521,7 +524,8 @@
         pm: 'PM', designer: 'Design', eng: 'Engineering', handedTo: 'Handed to engineering', notHanded: 'Not handed to engineering yet',
         unresolved: 'Follow-ups still unresolved', times: '×', demo: 'Preview trail', expand: 'Open', collapse: 'Close',
         fAll: 'All', fLatest: 'Latest', fBlocked: 'Blocked', fHanded: 'Handed', fWaiting: 'Not handed',
-        subs: 'Subtasks', subProgress: 'done', subStuck: 'Stuck with eng', holdingSub: 'Holding'
+        subs: 'Small projects', subProgress: 'done', subStuck: 'Still open', holdingSub: 'Holding',
+        late: 'Engineering delay', problem: 'Problem'
       }
     };
     var STATUS_RANK = { blocked: 0, running: 1, pending: 2, done: 3 };
@@ -658,12 +662,17 @@
       if (!list.length) return '';
       var stats = subStats(list);
       var rows = list.map(function (sub, index) {
-        var st = sub.status || 'pending';
+        var stuck = sub.stuck || sub.status === 'blocked';
+        var st = stuck ? 'blocked' : (sub.status || 'pending');
         var on = openSub === index;
-        return '<button type="button" class="sub is-' + st + (sub.stuck ? ' is-stuck' : '') + (on ? ' is-open' : '') + '" data-sub="' + index + '">' +
+        var problem = stuck && (subNote(sub) || subTitle(sub))
+          ? '<span class="sub-problem">' + esc(t('late')) + ' · ' + esc(subNote(sub) || subTitle(sub)) + '</span>'
+          : '';
+        return '<button type="button" class="sub is-' + st + (stuck ? ' is-stuck' : '') + (on ? ' is-open' : '') + '" data-sub="' + index + '">' +
           '<i class="dot"></i>' +
           '<span><span class="sub-title">' + esc(subTitle(sub)) + '</span>' +
-          '<span class="sub-meta">' + esc(roleLabel(sub.role)) + ' · ' + esc(sub.owner || '—') + ' · ' + esc(t(st)) + '</span></span>' +
+          '<span class="sub-meta">' + esc(roleLabel(sub.role)) + ' · ' + esc(sub.owner || '—') + ' · ' + esc(t(st)) + '</span>' +
+          problem + '</span>' +
           '<span class="sub-hold">' + (sub.status === 'done' ? esc(t('done')) : esc(duration(sub.started_at))) + '</span>' +
           '</button>';
       }).join('');
@@ -747,14 +756,33 @@
       if (!maxSec) return 18;
       return Math.max(12, Math.round((sec / maxSec) * 100));
     }
+    function problemOf(task) {
+      var events = (trailOf(task).events || []).filter(function (ev) {
+        return ev.type === 'comm' && !ev.resolved && eventText(ev);
+      });
+      var late = events.filter(function (ev) { return ev.late; });
+      var pick = late.length ? late : events;
+      if (pick.length) return { late: !!pick[pick.length - 1].late, text: eventText(pick[pick.length - 1]) };
+      var subs = subsOf(task).filter(function (sub) {
+        return (sub.stuck || sub.status === 'blocked') && (subNote(sub) || subTitle(sub));
+      });
+      if (subs.length) return { late: true, text: subNote(subs[0]) || subTitle(subs[0]) };
+      return null;
+    }
+    function problemLabel(problem) {
+      if (!problem) return '';
+      return (problem.late ? t('late') : t('problem')) + ' · ' + problem.text;
+    }
     function projectCard(task, maxSec) {
       var status = viewStatus(task);
       var note = noteOf(task);
       var trail = trailOf(task);
       var holder = holderOf(task);
       var open = openId === task.id;
-      var alert = trail.unresolved_comms > 0
-        ? '<div class="alert"><span>' + esc(t('unresolved')) + '</span><strong>' + trail.unresolved_comms + ' ' + esc(t('times')) + '</strong></div>'
+      var problem = problemOf(task);
+      var alert = (trail.unresolved_comms > 0 || problem)
+        ? '<div class="alert"><span>' + esc(problem ? problemLabel(problem) : t('unresolved')) + '</span>' +
+          (trail.unresolved_comms ? '<strong>' + trail.unresolved_comms + ' ' + esc(t('times')) + '</strong>' : '') + '</div>'
         : '';
       var engLine = trail.handed
         ? esc(t('handedTo')) + ' · ' + esc(trail.eng || '—')
@@ -788,7 +816,8 @@
     }
     function fillSubDetail(task, sub) {
       var panel = document.getElementById('detail');
-      var status = sub.status || 'pending';
+      var stuck = sub.stuck || sub.status === 'blocked';
+      var status = stuck ? 'blocked' : (sub.status || 'pending');
       var note = subNote(sub);
       panel.className = 'detail is-open is-' + status;
       document.getElementById('detailBack').hidden = false;
@@ -805,7 +834,7 @@
         detailRow(roleLabel(sub.role) || t('owner'), sub.owner || '—') +
         detailRow(t('started'), updatedText(sub.started_at)) +
         detailRow(t('elapsed'), sub.status === 'done' ? t('done') : duration(sub.started_at)) +
-        detailRow(t('note'), note || t('noNote'), !note);
+        detailRow(t('problem'), note || t('noNote'), !note);
     }
     function fillDetail() {
       var task = taskById(openId);
@@ -833,12 +862,16 @@
       document.getElementById('detailStatus').innerHTML = '<i class="dot"></i><span>' + esc(t(status)) + '</span>';
       var alert = document.getElementById('detailAlert');
       var trailBox = document.getElementById('detailTrail');
-      var hasAlert = trail.unresolved_comms > 0;
+      var problem = problemOf(task);
+      var hasAlert = trail.unresolved_comms > 0 || !!problem;
       if (hasAlert) {
         alert.hidden = false;
         alert.classList.toggle('is-open', alertOpen);
         alert.setAttribute('aria-expanded', alertOpen ? 'true' : 'false');
-        alert.innerHTML = '<span>' + esc(t('unresolved')) + ' · ' + trail.unresolved_comms + ' ' + esc(t('times')) + '</span>' +
+        var label = problem
+          ? problemLabel(problem)
+          : t('unresolved') + ' · ' + trail.unresolved_comms + ' ' + t('times');
+        alert.innerHTML = '<span>' + esc(label) + '</span>' +
           '<span class="detail-alert-caret">' + esc(alertOpen ? t('collapse') : t('expand')) + '</span>';
       } else {
         alert.hidden = true;
@@ -857,7 +890,7 @@
       }
       var events = (trail.events || []).slice().sort(function (a, b) { return Number(a.at) - Number(b.at); });
       trailBox.innerHTML =
-        '<h3>' + esc(t('trail')) + ' · ' + esc(t('demo')) + '</h3>' +
+        '<h3>' + esc(t('trail')) + (cache && cache.linked ? '' : ' · ' + esc(t('demo'))) + '</h3>' +
         events.map(function (ev) {
           var who = ev.to ? (esc(ev.actor) + ' → ' + esc(ev.to)) : esc(ev.actor || '—');
           var role = ev.to_role ? (esc(roleLabel(ev.role)) + ' → ' + esc(roleLabel(ev.to_role))) : esc(roleLabel(ev.role));
@@ -880,6 +913,7 @@
         detailRow(t('started'), updatedText(holder.since)) +
         detailRow(t('elapsed'), duration(holder.since)) +
         detailRow(t('updated'), updatedText(task.updated_at)) +
+        detailRow(t('problem'), problem ? problem.text : t('noNote'), !problem) +
         detailRow(t('note'), note || t('noNote'), !note);
     }
     function openDetail(id) {
@@ -970,7 +1004,27 @@
       cache = enrichPayload(SNAPSHOT);
       paint();
     }
+    var LINK_KEY = 'symbion-task-link-v1';
+    function readLink() {
+      try {
+        var raw = localStorage.getItem(LINK_KEY);
+        if (!raw) return null;
+        var data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.tasks) || !data.tasks.length) return null;
+        return data;
+      } catch (err) { return null; }
+    }
+    function linkedPayload(data) {
+      return {
+        ok: true,
+        linked: true,
+        last_updated: data.last_updated,
+        counts: data.counts,
+        tasks: data.tasks.filter(function (task) { return !Number(task.is_archived); })
+      };
+    }
     function load() {
+      var linked = readLink();
       var url = location.protocol === 'file:'
         ? 'https://www.symbionspace.com/task/api.php?action=list'
         : '/api.php?action=list';
@@ -978,12 +1032,22 @@
         if (!res.ok) throw new Error('bad');
         return res.json();
       }).then(function (data) {
-        cache = enrichPayload(data);
+        var rich = (data.tasks || []).some(function (task) { return task && task.trail; });
+        if (rich) cache = enrichPayload(data);
+        else if (linked) cache = linkedPayload(linked);
+        else cache = enrichPayload(data);
         paint();
       }).catch(function () {
+        if (linked) { cache = linkedPayload(linked); paint(); return; }
         if (!cache) showSnapshot();
       });
     }
+    window.addEventListener('storage', function (event) {
+      if (event.key === LINK_KEY) load();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) load();
+    });
     document.getElementById('lang').addEventListener('click', function () {
       lang = lang === 'zh' ? 'en' : 'zh';
       paint();
