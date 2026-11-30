@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#eef1f3" />
   <title>Symbion · 项目进展</title>
-  <script>document.documentElement.dataset.scheme=(new Date().getHours()>=6&&new Date().getHours()<18)?'day':'night'</script>
+  <script>(function(){var saved='';try{saved=localStorage.getItem('symbion-scheme')||''}catch(e){}var day=saved==='day'||(saved!=='night'&&new Date().getHours()>=6&&new Date().getHours()<18);document.documentElement.dataset.scheme=day?'day':'night';var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',day?'#eef1f3':'#000000')})()</script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" />
   <style>
     :root {
@@ -119,6 +119,11 @@
     }
     a.capsule, a.capsule:visited { color: #3c7a94; }
     .capsule:hover { background: #ebf5fa; box-shadow: inset 0 0 0 1px #9eb8c6; }
+    .scheme-btn { width: 32px; padding: 0; }
+    .scheme-btn svg { display: block; width: 16px; height: 16px; }
+    .scheme-btn .moon { display: none; }
+    html[data-scheme="night"] .scheme-btn .sun { display: none; }
+    html[data-scheme="night"] .scheme-btn .moon { display: block; }
     html[data-scheme="night"] .capsule,
     html[data-scheme="night"] a.capsule:visited { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
     html[data-scheme="night"] .capsule:hover { background: rgba(255, 255, 255, .08); }
@@ -352,6 +357,10 @@
             <span class="meta-label" id="updatedLabel">最后更新</span>
             <strong class="meta-value" id="updated">—</strong>
           </div>
+          <button type="button" class="capsule scheme-btn" id="schemeBtn" aria-pressed="false" aria-label="切换到黑夜">
+            <svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M8 1.2v1.7M8 13.1v1.7M1.2 8h1.7M13.1 8h1.7M3.1 3.1l1.2 1.2M11.7 11.7l1.2 1.2M12.9 3.1l-1.2 1.2M4.3 11.7l-1.2 1.2"/></svg>
+            <svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8.7 1.6a5.5 5.5 0 1 0 5.6 8.2A4.5 4.5 0 0 1 8.7 1.6z"/></svg>
+          </button>
           <button type="button" class="capsule" id="lang">EN</button>
         </div>
         <div class="find">
@@ -389,8 +398,9 @@
   </div>
   <script>
     function applyScheme() {
-      var hour = new Date().getHours();
-      var day = hour >= 6 && hour < 18;
+      var saved = '';
+      try { saved = localStorage.getItem('symbion-scheme') || ''; } catch (e) {}
+      var day = saved === 'day' || (saved !== 'night' && new Date().getHours() >= 6 && new Date().getHours() < 18);
       document.documentElement.dataset.scheme = day ? 'day' : 'night';
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', day ? '#eef1f3' : '#000000');
@@ -510,6 +520,7 @@
     var COPY = {
       zh: {
         title: '项目进展', search: '搜索部门、项目、工程、沟通…', updated: '最后更新', lang: 'EN',
+        schemeNight: '切换到黑夜', schemeDay: '切换到白天',
         blocked: '阻塞', running: '进行中', pending: '待启动', done: '已完成',
         emptyLane: '这个部门还没有项目', noMatch: '没有匹配的项目', foot: 'end', close: '关闭', back: '返回', parent: '所属项目',
         owner: '当前在手', dept: '部门', started: '开始于', elapsed: '已待时长', note: '最新备注', noNote: '还没有备注',
@@ -524,6 +535,7 @@
       },
       en: {
         title: 'Project Progress', search: 'Search departments, projects, engineering…', updated: 'Updated', lang: '中文',
+        schemeNight: 'Switch to night', schemeDay: 'Switch to day',
         blocked: 'Blocked', running: 'Running', pending: 'Pending', done: 'Done',
         emptyLane: 'No projects in this department', noMatch: 'No matching projects', foot: 'end', close: 'Close', back: 'Back', parent: 'Project',
         owner: 'Holding now', dept: 'Department', started: 'Started', elapsed: 'Held for', note: 'Latest note', noNote: 'No note yet',
@@ -979,6 +991,7 @@
       document.getElementById('foot').textContent = t('foot');
       document.getElementById('updatedLabel').textContent = t('updated');
       document.getElementById('lang').textContent = t('lang');
+      paintScheme();
       document.title = 'Symbion · ' + t('title');
       if (!cache) return;
       document.getElementById('updated').textContent = updatedText(cache.last_updated);
@@ -1056,6 +1069,23 @@
     });
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) load();
+    });
+    function paintScheme() {
+      var night = document.documentElement.dataset.scheme === 'night';
+      var btn = document.getElementById('schemeBtn');
+      btn.setAttribute('aria-label', night ? t('schemeDay') : t('schemeNight'));
+      btn.setAttribute('aria-pressed', night ? 'true' : 'false');
+    }
+    document.getElementById('schemeBtn').addEventListener('click', function () {
+      var next = document.documentElement.dataset.scheme === 'night' ? 'day' : 'night';
+      try { localStorage.setItem('symbion-scheme', next); } catch (err) {}
+      applyScheme();
+      paintScheme();
+    });
+    window.addEventListener('storage', function (event) {
+      if (event.key !== 'symbion-scheme') return;
+      applyScheme();
+      paintScheme();
     });
     document.getElementById('lang').addEventListener('click', function () {
       lang = lang === 'zh' ? 'en' : 'zh';
