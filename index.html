@@ -106,10 +106,12 @@
     .capsule {
       display: inline-flex; align-items: center; justify-content: center; height: 32px; min-height: 32px; padding: 1px 16px 0;
       border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #c5d4de;
-      color: #3c7a94; font: inherit; font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer;
+      color: #3c7a94; font: inherit; font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; cursor: pointer;
     }
+    a.capsule, a.capsule:visited { color: #3c7a94; }
     .capsule:hover { background: #ebf5fa; box-shadow: inset 0 0 0 1px #9eb8c6; }
-    html[data-scheme="night"] .capsule { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+    html[data-scheme="night"] .capsule,
+    html[data-scheme="night"] a.capsule:visited { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
     html[data-scheme="night"] .capsule:hover { background: rgba(255, 255, 255, .08); }
     .meta-label { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
     .meta-value { display: block; font-size: 13px; font-weight: 650; color: var(--glow); font-variant-numeric: tabular-nums; }
@@ -281,7 +283,12 @@
       }
       .page.is-detail .page-inner { width: 100%; margin-right: 0; }
       body:has(.page.is-detail) { overflow: hidden; }
-      .site-header { column-gap: 12px; row-gap: 12px; margin: 0 16px 16px; }
+      .site-header {
+        grid-template-columns: 1fr; grid-template-areas: "brand" "aside" "search";
+        column-gap: 12px; row-gap: 12px; margin: 0 16px 16px; align-items: start;
+      }
+      .header-aside { justify-content: flex-start; flex-wrap: wrap; }
+      .meta-block { text-align: left; }
       .find { flex-wrap: wrap; }
       .search { width: 100%; flex-basis: 100%; }
       .filters { width: 100%; margin-left: 0; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
@@ -334,6 +341,7 @@
             <span class="meta-label" id="updatedLabel">最后更新</span>
             <strong class="meta-value" id="updated">—</strong>
           </div>
+          <a class="capsule" id="adminLink" href="admin.html">管理</a>
           <button type="button" class="capsule" id="lang">EN</button>
         </div>
         <div class="find">
@@ -499,7 +507,7 @@
         underHour: '不到1小时', minute: '分钟', hour: '小时', day: '天', unknownDept: '未写部门',
         pm: 'PM', designer: '设计师', eng: '工程', handedTo: '已移交工程', notHanded: '尚未移交工程',
         unresolved: '移交沟通仍未解决', times: '次', demo: '预览留痕', expand: '展开', collapse: '收起',
-        fAll: '全部', fLatest: '最新', fBlocked: '阻塞', fHanded: '已移交', fWaiting: '未移交',
+        fAll: '全部', fLatest: '最新', fBlocked: '阻塞', fHanded: '已移交', fWaiting: '未移交', admin: '管理',
         subs: '小任务', subProgress: '已完成', subStuck: '卡在工程', holdingSub: '在手'
       },
       en: {
@@ -512,7 +520,7 @@
         underHour: '< 1h', minute: 'm', hour: 'h', day: 'd', unknownDept: 'No department',
         pm: 'PM', designer: 'Design', eng: 'Engineering', handedTo: 'Handed to engineering', notHanded: 'Not handed to engineering yet',
         unresolved: 'Follow-ups still unresolved', times: '×', demo: 'Preview trail', expand: 'Open', collapse: 'Close',
-        fAll: 'All', fLatest: 'Latest', fBlocked: 'Blocked', fHanded: 'Handed', fWaiting: 'Not handed',
+        fAll: 'All', fLatest: 'Latest', fBlocked: 'Blocked', fHanded: 'Handed', fWaiting: 'Not handed', admin: 'Admin',
         subs: 'Subtasks', subProgress: 'done', subStuck: 'Stuck with eng', holdingSub: 'Holding'
       }
     };
@@ -909,6 +917,7 @@
       document.getElementById('foot').textContent = t('foot');
       document.getElementById('updatedLabel').textContent = t('updated');
       document.getElementById('lang').textContent = t('lang');
+      document.getElementById('adminLink').textContent = t('admin');
       document.title = 'Symbion · ' + t('title');
       if (!cache) return;
       document.getElementById('updated').textContent = updatedText(cache.last_updated);
