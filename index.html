@@ -208,21 +208,13 @@
       color: var(--warn); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer;
     }
     .detail-alert[hidden] { display: none !important; }
-    .detail-alert.is-open { border-radius: 8px 8px 0 0; }
+    .detail-alert.is-open { border-radius: 8px 8px 0 0; margin-bottom: 0; }
     .detail-alert-caret { flex: none; font-weight: 650; }
-    .detail-comms {
-      display: none; margin: 0; padding: 0 12px 10px; border-radius: 0 0 8px 8px; background: var(--warn-bg);
-    }
-    .detail-comms.is-open { display: block; }
-    .detail-comms .comm {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-      padding: 8px 0 0; border-top: 1px solid rgba(192, 86, 42, .18); color: var(--warn);
-      font-size: 13px; font-weight: 400;
-    }
-    .detail-comms .comm:first-child { border-top: 0; padding-top: 2px; }
-    .detail-comms .comm b { flex: none; font-weight: 650; font-variant-numeric: tabular-nums; }
-    html[data-scheme="night"] .detail-comms .comm { border-top-color: rgba(255, 255, 255, .14); }
     .detail-trail { margin: 8px 0 0; padding: 12px; border-radius: 8px; background: #f4f8fa; overflow: auto; }
+    .detail-trail.is-collapsed { display: none; }
+    .detail-alert.is-open + .detail-trail {
+      margin-top: 0; border-radius: 0 0 8px 8px;
+    }
     html[data-scheme="night"] .detail-trail { background: rgba(255, 255, 255, .05); }
     .detail-trail h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
     .trail-item {
@@ -322,10 +314,9 @@
         <button type="button" class="capsule" id="detailClose">关闭</button>
       </div>
       <p class="detail-status" id="detailStatus"></p>
-      <button type="button" class="detail-alert" id="detailAlert" hidden aria-expanded="false"></button>
-      <div class="detail-comms" id="detailComms" hidden></div>
-      <div class="detail-subs" id="detailSubs"></div>
+      <button type="button" class="detail-alert" id="detailAlert" hidden aria-expanded="false" aria-controls="detailTrail"></button>
       <div class="detail-trail" id="detailTrail"></div>
+      <div class="detail-subs" id="detailSubs"></div>
       <dl class="detail-list" id="detailList"></dl>
     </aside>
   </div>
@@ -670,26 +661,18 @@
       document.getElementById('detailClose').textContent = t('close');
       document.getElementById('detailStatus').innerHTML = '<i class="dot"></i><span>' + esc(t(status)) + '</span>';
       var alert = document.getElementById('detailAlert');
-      var commsBox = document.getElementById('detailComms');
-      var comms = (trail.events || []).filter(function (ev) { return ev.type === 'comm'; });
-      if (trail.unresolved_comms > 0) {
+      var trailBox = document.getElementById('detailTrail');
+      var hasAlert = trail.unresolved_comms > 0;
+      if (hasAlert) {
         alert.hidden = false;
         alert.classList.toggle('is-open', alertOpen);
         alert.setAttribute('aria-expanded', alertOpen ? 'true' : 'false');
         alert.innerHTML = '<span>' + esc(t('unresolved')) + ' · ' + trail.unresolved_comms + ' ' + esc(t('times')) + '</span>' +
           '<span class="detail-alert-caret">' + esc(alertOpen ? t('collapse') : t('expand')) + '</span>';
-        commsBox.hidden = false;
-        commsBox.classList.toggle('is-open', alertOpen);
-        commsBox.innerHTML = comms.map(function (ev) {
-          return '<div class="comm"><span>' + esc(eventText(ev)) + '</span><b>' + esc(updatedText(ev.at)) + '</b></div>';
-        }).join('');
       } else {
         alert.hidden = true;
         alert.classList.remove('is-open');
         alert.innerHTML = '';
-        commsBox.hidden = true;
-        commsBox.classList.remove('is-open');
-        commsBox.innerHTML = '';
         alertOpen = false;
       }
       var subs = subsOf(task);
@@ -702,7 +685,7 @@
         subsBox.innerHTML = '';
       }
       var events = (trail.events || []).slice().sort(function (a, b) { return Number(a.at) - Number(b.at); });
-      document.getElementById('detailTrail').innerHTML =
+      trailBox.innerHTML =
         '<h3>' + esc(t('trail')) + ' · ' + esc(t('demo')) + '</h3>' +
         events.map(function (ev) {
           var who = ev.to ? (esc(ev.actor) + ' → ' + esc(ev.to)) : esc(ev.actor || '—');
@@ -713,6 +696,8 @@
             '<p class="when">' + esc(updatedText(ev.at)) + '</p>' +
             '</div></div>';
         }).join('');
+      /* Alert 展开/收起控制整段移交与沟通时间线 */
+      trailBox.classList.toggle('is-collapsed', hasAlert && !alertOpen);
       var alt = otherTitle(task);
       document.getElementById('detailList').innerHTML =
         (alt ? detailRow(t('otherTitle'), alt) : '') +
@@ -747,7 +732,7 @@
       panel.className = 'detail';
       panel.setAttribute('aria-hidden', 'true');
       document.getElementById('detailAlert').classList.remove('is-open');
-      document.getElementById('detailComms').classList.remove('is-open');
+      document.getElementById('detailTrail').classList.remove('is-collapsed');
       document.querySelector('.page').classList.remove('is-detail');
       if (id != null) {
         var job = document.querySelector('.job[data-id="' + id + '"]');
