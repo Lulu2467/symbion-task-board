@@ -76,8 +76,9 @@
     h1 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.35; text-wrap: balance; }
     .brand-name { display: block; color: var(--ink); }
     .title-line { display: block; margin-top: 2px; }
+    .find { grid-area: search; display: flex; align-items: center; gap: 8px; min-width: 0; }
     .search {
-      grid-area: search; display: block; width: min(420px, 100%); height: 32px; margin: 0; padding: 1px 16px 0;
+      display: block; width: min(360px, 42%); flex: 1 1 220px; height: 32px; margin: 0; padding: 1px 16px 0;
       border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #c5d4de;
       color: var(--ink); font: inherit; font-size: 13px; font-weight: 400; line-height: 1;
       -webkit-appearance: none; appearance: none;
@@ -91,6 +92,17 @@
     html[data-scheme="night"] .search::placeholder { color: var(--ink-3); }
     html[data-scheme="night"] .search:hover,
     html[data-scheme="night"] .search:focus { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+    .filters { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; margin-left: auto; }
+    .filter {
+      display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 1px 14px 0;
+      border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #c5d4de;
+      color: #3c7a94; font: inherit; font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
+    }
+    .filter:hover { background: #ebf5fa; box-shadow: inset 0 0 0 1px #9eb8c6; }
+    .filter.is-on { background: #ebf5fa; box-shadow: inset 0 0 0 1px #3c7a94; }
+    html[data-scheme="night"] .filter { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+    html[data-scheme="night"] .filter:hover,
+    html[data-scheme="night"] .filter.is-on { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
     .capsule {
       display: inline-flex; align-items: center; justify-content: center; height: 32px; min-height: 32px; padding: 1px 16px 0;
       border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #c5d4de;
@@ -268,7 +280,10 @@
       }
       .page.is-detail .page-inner { width: 100%; margin-right: 0; }
       .site-header { column-gap: 12px; row-gap: 12px; margin: 0 16px 16px; }
-      .search { width: 100%; }
+      .find { flex-wrap: wrap; }
+      .search { width: 100%; flex-basis: 100%; }
+      .filters { width: 100%; margin-left: 0; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+      .filters::-webkit-scrollbar { display: none; }
       .header-aside { gap: 10px; }
       #board { margin: 0 16px; }
       .footer-note { margin: 16px 16px 0; }
@@ -316,7 +331,16 @@
           </div>
           <button type="button" class="capsule" id="lang">EN</button>
         </div>
-        <input class="search" id="search" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="搜索部门、项目、工程、沟通…" aria-label="搜索" />
+        <div class="find">
+          <input class="search" id="search" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="搜索部门、项目、工程、沟通…" aria-label="搜索" />
+          <div class="filters" id="filters" role="group" aria-label="筛选">
+            <button type="button" class="filter is-on" data-filter="all">全部</button>
+            <button type="button" class="filter" data-filter="blocked">阻塞</button>
+            <button type="button" class="filter" data-filter="open">未解决</button>
+            <button type="button" class="filter" data-filter="handed">已移交</button>
+            <button type="button" class="filter" data-filter="waiting">未移交</button>
+          </div>
+        </div>
       </header>
       <div id="board"></div>
       <p class="footer-note" id="foot">AI PM 视角 · 移交与沟通留痕 · 只读预览</p>
@@ -469,6 +493,7 @@
         underHour: '不到1小时', minute: '分钟', hour: '小时', day: '天', unknownDept: '未写部门',
         pm: 'PM', designer: '设计师', eng: '工程', handedTo: '已移交工程', notHanded: '尚未移交工程',
         unresolved: '移交沟通仍未解决', times: '次', demo: '预览留痕', expand: '展开', collapse: '收起',
+        fAll: '全部', fBlocked: '阻塞', fOpen: '未解决', fHanded: '已移交', fWaiting: '未移交',
         subs: '小任务', subProgress: '已完成', subStuck: '卡在工程', holdingSub: '在手'
       },
       en: {
@@ -481,6 +506,7 @@
         underHour: '< 1h', minute: 'm', hour: 'h', day: 'd', unknownDept: 'No department',
         pm: 'PM', designer: 'Design', eng: 'Engineering', handedTo: 'Handed to engineering', notHanded: 'Not handed to engineering yet',
         unresolved: 'Follow-ups still unresolved', times: '×', demo: 'Preview trail', expand: 'Open', collapse: 'Close',
+        fAll: 'All', fBlocked: 'Blocked', fOpen: 'Unresolved', fHanded: 'Handed', fWaiting: 'Not handed',
         subs: 'Subtasks', subProgress: 'done', subStuck: 'Stuck with eng', holdingSub: 'Holding'
       }
     };
@@ -584,6 +610,8 @@
     var openSub = null;
     var alertOpen = false;
     var query = '';
+    var facet = 'all';
+    var FACETS = { all: 'fAll', blocked: 'fBlocked', open: 'fOpen', handed: 'fHanded', waiting: 'fWaiting' };
     function haystack(task) {
       var trail = trailOf(task);
       var bits = [
@@ -598,7 +626,17 @@
       });
       return bits.join(' ').toLowerCase();
     }
+    function matchFacet(task) {
+      var trail = trailOf(task);
+      var stuck = subsOf(task).some(function (sub) { return sub.stuck || sub.status === 'blocked'; });
+      if (facet === 'blocked') return task.status === 'blocked' || stuck;
+      if (facet === 'open') return (trail.unresolved_comms || 0) > 0;
+      if (facet === 'handed') return !!trail.handed;
+      if (facet === 'waiting') return !trail.handed;
+      return true;
+    }
     function matchTask(task) {
+      if (!matchFacet(task)) return false;
       if (!query) return true;
       return haystack(task).indexOf(query) !== -1;
     }
@@ -810,6 +848,12 @@
       document.getElementById('title').textContent = t('title');
       document.getElementById('search').placeholder = t('search');
       document.getElementById('search').setAttribute('aria-label', t('search'));
+      var filters = document.querySelectorAll('.filter');
+      for (var i = 0; i < filters.length; i++) {
+        var key = filters[i].getAttribute('data-filter');
+        filters[i].textContent = t(FACETS[key] || 'fAll');
+        filters[i].classList.toggle('is-on', key === facet);
+      }
       document.getElementById('foot').textContent = t('foot');
       document.getElementById('updatedLabel').textContent = t('updated');
       document.getElementById('lang').textContent = t('lang');
@@ -865,6 +909,12 @@
       query = String(this.value || '').trim().toLowerCase();
       paint();
     });
+    document.getElementById('filters').addEventListener('click', function (event) {
+      var btn = event.target.closest('[data-filter]');
+      if (!btn) return;
+      facet = btn.getAttribute('data-filter') || 'all';
+      paint();
+    });
     document.getElementById('board').addEventListener('click', function (event) {
       var job = event.target.closest('.job');
       if (!job) return;
@@ -899,7 +949,7 @@
     });
     document.addEventListener('click', function (event) {
       if (openId == null) return;
-      if (event.target.closest('.job') || event.target.closest('#detail') || event.target.closest('#lang') || event.target.closest('#search') || event.target.closest('#detailScrim')) return;
+      if (event.target.closest('.job') || event.target.closest('#detail') || event.target.closest('#lang') || event.target.closest('#search') || event.target.closest('#filters') || event.target.closest('#detailScrim')) return;
       closeDetail();
     });
     document.addEventListener('keydown', function (event) {
