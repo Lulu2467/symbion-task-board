@@ -170,11 +170,11 @@
     .roles b { color: #3c7a94; font-weight: 600; }
     html[data-scheme="night"] .roles b { color: #fff; }
     .alert {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--warn-bg);
       color: var(--warn); font-size: 13px; font-weight: 600;
     }
-    .alert strong { font-variant-numeric: tabular-nums; flex: none; }
+    .alert strong { font-variant-numeric: tabular-nums; flex: none; white-space: nowrap; }
     .alert span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .sub-problem { display: block; margin-top: 2px; color: var(--warn); font-weight: 600; }
     .hold {
