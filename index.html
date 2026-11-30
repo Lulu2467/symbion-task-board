@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#eef1f3" />
-  <title>Symbion · 项目任务看板</title>
+  <title>Symbion · 工程进度留痕</title>
   <script>document.documentElement.dataset.scheme=(new Date().getHours()>=6&&new Date().getHours()<18)?'day':'night'</script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" />
   <style>
@@ -13,20 +13,11 @@
       --ink: #000000;
       --ink-2: #656d76;
       --ink-3: #71777d;
-      --ink-4: #8b9198;
       --line: #e6e8ec;
       --line-2: #c5d4de;
-      --glass: rgba(255, 255, 255, .78);
       --glow: #3c7a94;
-      --pale: #3c7a94;
-      --running: #3c7a94;
-      --running-bg: #ebf5fa;
-      --pending: #9a5b12;
-      --pending-bg: #fbf0dc;
-      --blocked: #b42318;
-      --blocked-bg: #fdecea;
-      --head: #f4f8fa;
-      --head-line: rgba(60, 122, 148, .22);
+      --tint: #ebf5fa;
+      --hover: #f4f8fa;
       --shadow: 0 8px 24px -16px rgba(24, 51, 71, .18);
       --ease: cubic-bezier(.2, .8, .2, 1);
       --font: Inter, "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
@@ -36,20 +27,11 @@
       --ink: #f5f5f5;
       --ink-2: #cfcfcf;
       --ink-3: #a3a3a3;
-      --ink-4: #8a8a8a;
       --line: rgba(255, 255, 255, .12);
       --line-2: rgba(255, 255, 255, .22);
-      --glass: #141414;
       --glow: #ffffff;
-      --pale: #d4d4d4;
-      --running: #ffffff;
-      --running-bg: rgba(255, 255, 255, .06);
-      --pending: #bdbdbd;
-      --pending-bg: rgba(255, 255, 255, .04);
-      --blocked: #ffffff;
-      --blocked-bg: rgba(255, 255, 255, .1);
-      --head: rgba(255, 255, 255, .06);
-      --head-line: rgba(255, 255, 255, .18);
+      --tint: rgba(255, 255, 255, .08);
+      --hover: rgba(255, 255, 255, .1);
       --shadow: 0 8px 24px -16px rgba(0, 0, 0, .7);
     }
     * { box-sizing: border-box; }
@@ -72,11 +54,11 @@
     html[data-scheme="night"] .sky-wash { background: #000000; }
     .page { position: relative; z-index: 1; min-height: 100dvh; }
     .page-inner {
-      width: min(1120px, calc(100% - 112px)); margin: 0 auto; min-height: 100dvh;
+      width: min(920px, calc(100% - 112px)); margin: 0 auto; min-height: 100dvh;
       padding: 40px 0 32px; display: flex; flex-direction: column;
     }
     .page.is-detail .page-inner {
-      width: min(1120px, calc(100% - 112px - 404px));
+      width: min(920px, calc(100% - 112px - 404px));
       margin-right: 428px; margin-left: auto;
     }
     .site-header {
@@ -91,7 +73,7 @@
     .brand-name { display: block; color: var(--ink); }
     .title-line { display: block; margin-top: 2px; }
     .search {
-      grid-area: search; display: block; width: min(360px, 100%); height: 32px; margin: 0; padding: 1px 16px 0;
+      grid-area: search; display: block; width: min(420px, 100%); height: 32px; margin: 0; padding: 1px 16px 0;
       border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #c5d4de;
       color: var(--ink); font: inherit; font-size: 13px; font-weight: 400; line-height: 1;
       -webkit-appearance: none; appearance: none;
@@ -115,45 +97,60 @@
     html[data-scheme="night"] .capsule:hover { background: rgba(255, 255, 255, .08); }
     .meta-label { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
     .meta-value { display: block; font-size: 13px; font-weight: 650; color: var(--glow); font-variant-numeric: tabular-nums; }
-    #board { flex: 1; display: flex; min-height: 0; }
-    .lanes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; flex: 1; min-height: calc(100dvh - 168px); }
-    .lane {
-      display: flex; flex-direction: column; min-width: 0; min-height: 100%; border-radius: 12px;
-      background: #fff; box-shadow: inset 0 0 0 1px #e6e8ec, var(--shadow); overflow: hidden;
+    #board { flex: 1; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+    .dept {
+      border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px #e6e8ec, var(--shadow); overflow: hidden;
     }
-    html[data-scheme="night"] .lane { background: #141414; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
-    .lane-head {
-      display: flex; align-items: center; gap: 8px; height: 32px; margin: 16px 16px 12px; padding: 1px 16px 0;
-      border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #c5d4de;
-      font-size: 13px; font-weight: 600; color: var(--ink);
+    html[data-scheme="night"] .dept { background: #141414; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+    .dept-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      padding: 16px 16px 12px;
     }
-    html[data-scheme="night"] .lane-head { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
-    .lane-head b { margin-left: auto; font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-    .is-blocked .dot { background: #f08a5e; }
-    .is-running .dot { background: #1f9d57; }
-    .is-pending .dot { background: #e0b44a; }
-    .is-done .dot { background: #9aa09b; }
-    .is-blocked .lane-head b { color: #c0562a; }
-    .is-running .lane-head b { color: #1f9d57; }
-    .is-pending .lane-head b { color: #9a5b12; }
-    .is-done .lane-head b { color: var(--ink-3); }
-    .lane-body { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 16px; }
+    .dept-head h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.02em; }
+    .dept-head b { font-size: 13px; font-weight: 650; color: var(--glow); font-variant-numeric: tabular-nums; }
+    .dept-body { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 16px; }
     .job {
-      display: block; width: 100%; margin: 0; padding: 12px; border: 0; border-radius: 8px;
+      display: block; width: 100%; margin: 0; padding: 14px 12px; border: 0; border-radius: 8px;
       background: #f4f8fa; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer;
     }
     .job:hover, .job.is-open { background: #ebf5fa; }
     html[data-scheme="night"] .job { background: rgba(255, 255, 255, .05); }
     html[data-scheme="night"] .job:hover,
     html[data-scheme="night"] .job.is-open { background: rgba(255, 255, 255, .1); }
-    .job-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .job-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
     .job-title { display: block; margin: 0; min-width: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.35; }
-    .who { display: block; margin: 2px 0 0; color: #3c7a94; font-size: 13px; font-weight: 600; }
-    html[data-scheme="night"] .who { color: #fff; }
-    .who span { color: var(--ink-2); font-weight: 400; }
-    .dur { flex: none; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-    .did { display: block; margin: 4px 0 0; color: var(--ink-2); font-size: 13px; font-weight: 400; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; flex: none; height: 24px; padding: 0 10px;
+      border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #c5d4de;
+      font-size: 13px; font-weight: 600; color: var(--ink);
+    }
+    html[data-scheme="night"] .status-pill { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+    .is-blocked .dot { background: #f08a5e; }
+    .is-running .dot { background: #1f9d57; }
+    .is-pending .dot { background: #e0b44a; }
+    .is-done .dot { background: #9aa09b; }
+    .hold {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin: 10px 0 0; color: #3c7a94; font-size: 13px; font-weight: 600;
+    }
+    html[data-scheme="night"] .hold { color: #fff; }
+    .hold span { color: var(--ink-2); font-weight: 400; }
+    .hold strong { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ink); }
+    html[data-scheme="night"] .hold strong { color: #fff; }
+    .rail {
+      position: relative; height: 10px; margin-top: 8px; border-radius: 999px; background: rgba(60, 122, 148, .12); overflow: hidden;
+    }
+    html[data-scheme="night"] .rail { background: rgba(255, 255, 255, .12); }
+    .rail > i {
+      display: block; height: 100%; border-radius: inherit; background: #3c7a94; min-width: 8px;
+    }
+    html[data-scheme="night"] .rail > i { background: #fff; }
+    .is-blocked .rail > i { background: #c0562a; }
+    .is-pending .rail > i { background: #9a5b12; }
+    .is-done .rail > i { background: #9aa09b; }
+    .stamp { display: block; margin-top: 8px; color: var(--ink-2); font-size: 13px; font-weight: 400; }
+    .did { display: block; margin-top: 6px; color: var(--ink-2); font-size: 13px; font-weight: 400; }
     .quiet { margin: 0; padding: 4px 4px 0; color: var(--ink-2); font-size: 13px; }
     .empty-state {
       margin: 0; padding: 28px 16px; text-align: center; color: var(--ink-2); font-size: 13px;
@@ -179,14 +176,14 @@
     .detail-list dt { margin: 0; color: var(--ink-2); font-size: 13px; font-weight: 500; }
     .detail-list dd { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; }
     .detail-list dd.is-quiet { color: var(--ink-2); font-weight: 400; }
-    .detail.is-blocked .dot { background: #f08a5e; }
-    .detail.is-running .dot { background: #1f9d57; }
-    .detail.is-pending .dot { background: #e0b44a; }
-    .detail.is-done .dot { background: #9aa09b; }
+    .detail-trail { margin: 8px 0 0; padding: 12px; border-radius: 8px; background: #f4f8fa; }
+    html[data-scheme="night"] .detail-trail { background: rgba(255, 255, 255, .05); }
+    .detail-trail h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+    .trail-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px; }
+    .trail-row strong { font-weight: 650; font-variant-numeric: tabular-nums; }
     .detail-scrim { display: none; }
     @media (max-width: 900px) {
-      .lanes { grid-template-columns: 1fr 1fr; }
-      .page-inner { width: min(1080px, calc(100% - 48px)); }
+      .page-inner { width: min(920px, calc(100% - 48px)); }
     }
     @media (max-width: 720px) {
       .page-inner {
@@ -194,30 +191,12 @@
       }
       .page.is-detail .page-inner { width: 100%; margin-right: 0; }
       .site-header {
-        grid-template-columns: minmax(0, 1fr) auto; grid-template-areas:
-          "brand aside"
-          "search search";
         column-gap: 12px; row-gap: 12px; margin: 0 16px 16px;
       }
       .search { width: 100%; }
       .header-aside { flex-direction: row; align-items: center; gap: 10px; }
       .meta-block { text-align: right; }
-      .meta-label { margin-bottom: 0; font-size: 13px; }
-      .meta-value { font-size: 13px; }
-      #board { display: block; margin: 0; min-height: 0; }
-      .lanes {
-        display: flex; gap: 12px; align-items: stretch; flex: none;
-        min-height: calc(100dvh - 168px); max-height: calc(100dvh - 148px);
-        padding: 0 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
-        -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
-        scrollbar-width: none;
-      }
-      .lanes::-webkit-scrollbar { display: none; }
-      .lane {
-        flex: 0 0 calc(100% - 28px); width: calc(100% - 28px); min-height: 100%; max-height: 100%;
-        scroll-snap-align: start; overflow: hidden;
-      }
-      .lane-body { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
+      #board { margin: 0 16px; }
       .footer-note { margin: 16px 16px 0; }
       .detail-scrim {
         display: block; position: fixed; inset: 0; z-index: 2; background: rgba(24, 51, 71, .28);
@@ -253,7 +232,7 @@
         <div class="brand-block">
           <h1>
             <span class="brand-name">Symbion</span>
-            <span class="title-line" id="title">项目任务看板</span>
+            <span class="title-line" id="title">工程进度留痕</span>
           </h1>
         </div>
         <div class="header-aside">
@@ -263,18 +242,19 @@
             <strong class="meta-value" id="updated">—</strong>
           </div>
         </div>
-        <input class="search" id="search" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="搜索任务、负责人、部门…" aria-label="搜索任务" />
+        <input class="search" id="search" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="搜索部门、项目、负责人…" aria-label="搜索" />
       </header>
       <div id="board"></div>
-      <p class="footer-note" id="foot">只读</p>
+      <p class="footer-note" id="foot">按部门与项目留痕 · 只读</p>
     </div>
     <div class="detail-scrim" id="detailScrim" aria-hidden="true"></div>
     <aside class="detail" id="detail" role="dialog" aria-modal="false" aria-labelledby="detailTitle" aria-hidden="true">
       <div class="detail-top">
-        <h2 id="detailTitle">任务</h2>
+        <h2 id="detailTitle">项目</h2>
         <button type="button" class="capsule" id="detailClose">关闭</button>
       </div>
       <p class="detail-status" id="detailStatus"></p>
+      <div class="detail-trail" id="detailTrail"></div>
       <dl class="detail-list" id="detailList"></dl>
     </aside>
   </div>
@@ -293,30 +273,36 @@
     var SNAPSHOT = {"ok":true,"tasks":[{"id":3,"title":"任务001","title_en":"Task 001","owner_name":"武兆钦","owner_department":"武汉办公室","status":"running","created_at":1795974501,"last_note":"","last_note_en":"","updated_at":1796018977,"is_archived":0,"sort_order":1},{"id":4,"title":"任务002","title_en":"Task002","owner_name":"陈锦","owner_department":"武汉办公室","status":"running","created_at":1795974521,"last_note":"","last_note_en":"","updated_at":1796018977,"is_archived":0,"sort_order":2},{"id":5,"title":"任务003","title_en":"Task 003","owner_name":"杨心玥","owner_department":"武汉办公室","status":"running","created_at":1795974539,"last_note":"","last_note_en":"","updated_at":1796018977,"is_archived":0,"sort_order":3}],"last_updated":1796018977,"counts":{"pending":0,"running":3,"blocked":0,"done":0}};
     var COPY = {
       zh: {
-        title: '项目任务看板', search: '搜索任务、负责人、部门…', updated: '最后更新', lang: 'EN',
-        live: 'Live board', blocked: '阻塞', running: '进行中', pending: '待启动', done: '已完成',
-        emptyLane: '这一类还没有', noMatch: '没有匹配的任务', foot: '只读', close: '关闭',
-        owner: '负责人', dept: '部门', started: '开始于', elapsed: '已历时', note: '最新备注', noNote: '还没有备注', otherTitle: '英文名',
-        empty: '还没有任务', fail: '没有读到任务，请稍后再打开。',
-        underHour: '不到1小时', minute: '分钟', hour: '小时', day: '天'
+        title: '工程进度留痕', search: '搜索部门、项目、负责人…', updated: '最后更新', lang: 'EN',
+        blocked: '阻塞', running: '进行中', pending: '待启动', done: '已完成',
+        emptyLane: '这个部门还没有项目', noMatch: '没有匹配的项目', foot: '按部门与项目留痕 · 只读', close: '关闭',
+        owner: '当前负责人', dept: '部门', started: '开始于', elapsed: '已待时长', note: '最新备注', noNote: '还没有备注',
+        otherTitle: '英文名', holding: '现在在', held: '已待', trail: '持有时间线', still: '仍在手中',
+        projects: '个项目', empty: '还没有项目', fail: '没有读到任务，请稍后再打开。',
+        underHour: '不到1小时', minute: '分钟', hour: '小时', day: '天', unknownDept: '未写部门'
       },
       en: {
-        title: 'Project Board', search: 'Search tasks, owners, departments…', updated: 'Updated', lang: '中文',
-        live: 'Live board', blocked: 'Blocked', running: 'Running', pending: 'Pending', done: 'Done',
-        emptyLane: 'None in this group', noMatch: 'No matching tasks', foot: 'Read only', close: 'Close',
-        owner: 'Owner', dept: 'Department', started: 'Started', elapsed: 'Elapsed', note: 'Latest note', noNote: 'No note yet', otherTitle: 'Chinese name',
-        empty: 'No tasks yet', fail: 'The task list did not load. Open it again in a moment.',
-        underHour: '< 1h', minute: 'm', hour: 'h', day: 'd'
+        title: 'Progress Trail', search: 'Search departments, projects, owners…', updated: 'Updated', lang: '中文',
+        blocked: 'Blocked', running: 'Running', pending: 'Pending', done: 'Done',
+        emptyLane: 'No projects in this department', noMatch: 'No matching projects', foot: 'Hold trail by department · Read only', close: 'Close',
+        owner: 'Current owner', dept: 'Department', started: 'Started', elapsed: 'Held for', note: 'Latest note', noNote: 'No note yet',
+        otherTitle: 'Chinese name', holding: 'Holding', held: 'Held', trail: 'Hold timeline', still: 'Still holding',
+        projects: 'projects', empty: 'No projects yet', fail: 'The task list did not load. Open it again in a moment.',
+        underHour: '< 1h', minute: 'm', hour: 'h', day: 'd', unknownDept: 'No department'
       }
     };
+    var STATUS_RANK = { blocked: 0, running: 1, pending: 2, done: 3 };
     function t(key) { return COPY[lang][key]; }
     function esc(value) {
       return String(value == null ? '' : value)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
     function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    function elapsedSec(ts) {
+      return Math.max(0, Math.floor(Date.now() / 1000) - Number(ts || 0));
+    }
     function duration(ts) {
-      var diff = Math.max(0, Math.floor(Date.now() / 1000) - Number(ts || 0));
+      var diff = elapsedSec(ts);
       var days = Math.floor(diff / 86400);
       var hours = Math.floor((diff % 86400) / 3600);
       if (days === 0 && hours === 0) {
@@ -341,7 +327,9 @@
       if (lang === 'en') return task.last_note_en || task.last_note || '';
       return task.last_note || '';
     }
-    var LANES = ['blocked', 'running', 'pending', 'done'];
+    function deptOf(task) {
+      return String(task.owner_department || '').trim() || t('unknownDept');
+    }
     var openId = null;
     var query = '';
     function haystack(task) {
@@ -354,17 +342,49 @@
       if (!query) return true;
       return haystack(task).indexOf(query) !== -1;
     }
-    function jobs(list) {
-      if (!list.length) return '<p class="quiet">' + esc(query ? t('noMatch') : t('emptyLane')) + '</p>';
-      return list.map(function (task) {
-        var note = noteOf(task);
-        var dept = task.owner_department ? ' · ' + task.owner_department : '';
-        var open = openId === task.id;
-        return '<button type="button" class="job' + (open ? ' is-open' : '') + '" data-id="' + task.id + '" aria-controls="detail" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-          '<span class="job-top"><span class="job-title">' + esc(titleOf(task)) + '</span><span class="dur">' + esc(duration(task.created_at)) + '</span></span>' +
-          '<span class="who">' + esc(task.owner_name || '—') + '<span>' + esc(dept) + '</span></span>' +
-          (note ? '<span class="did">' + esc(note) + '</span>' : '') + '</button>';
-      }).join('');
+    function sortProjects(a, b) {
+      var sa = STATUS_RANK[a.status] != null ? STATUS_RANK[a.status] : 9;
+      var sb = STATUS_RANK[b.status] != null ? STATUS_RANK[b.status] : 9;
+      if (sa !== sb) return sa - sb;
+      return elapsedSec(b.created_at) - elapsedSec(a.created_at);
+    }
+    function groupByDept(tasks) {
+      var map = {};
+      var order = [];
+      tasks.forEach(function (task) {
+        var key = deptOf(task);
+        if (!map[key]) {
+          map[key] = [];
+          order.push(key);
+        }
+        map[key].push(task);
+      });
+      order.sort(function (a, b) {
+        if (map[b].length !== map[a].length) return map[b].length - map[a].length;
+        return a.localeCompare(b, 'zh');
+      });
+      return order.map(function (key) {
+        return { name: key, list: map[key].slice().sort(sortProjects) };
+      });
+    }
+    function barWidth(task, maxSec) {
+      var sec = elapsedSec(task.created_at);
+      if (!maxSec) return 18;
+      return Math.max(12, Math.round((sec / maxSec) * 100));
+    }
+    function projectCard(task, maxSec) {
+      var status = task.status || 'pending';
+      var note = noteOf(task);
+      var open = openId === task.id;
+      return '<button type="button" class="job is-' + status + (open ? ' is-open' : '') + '" data-id="' + task.id + '" aria-controls="detail" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="job-top"><span class="job-title">' + esc(titleOf(task)) + '</span>' +
+        '<span class="status-pill"><i class="dot"></i>' + esc(t(status)) + '</span></span>' +
+        '<span class="hold">' + esc(t('holding')) + ' ' + esc(task.owner_name || '—') +
+        '<strong>' + esc(t('held')) + ' ' + esc(duration(task.created_at)) + '</strong></span>' +
+        '<span class="rail" aria-hidden="true"><i style="width:' + barWidth(task, maxSec) + '%"></i></span>' +
+        '<span class="stamp">' + esc(updatedText(task.created_at)) + ' → ' + esc(t('still')) + '</span>' +
+        (note ? '<span class="did">' + esc(note) + '</span>' : '') +
+        '</button>';
     }
     function taskById(id) {
       return (cache && cache.tasks || []).filter(function (task) { return task.id === id; })[0] || null;
@@ -388,11 +408,16 @@
       document.getElementById('detailTitle').textContent = titleOf(task);
       document.getElementById('detailClose').textContent = t('close');
       document.getElementById('detailStatus').innerHTML = '<i class="dot"></i><span>' + esc(t(status)) + '</span>';
+      document.getElementById('detailTrail').innerHTML =
+        '<h3>' + esc(t('trail')) + '</h3>' +
+        '<div class="trail-row"><span>' + esc(task.owner_name || '—') + '</span><strong>' + esc(duration(task.created_at)) + '</strong></div>' +
+        '<div class="rail" aria-hidden="true" style="margin-top:10px"><i style="width:100%"></i></div>' +
+        '<p class="stamp" style="margin-top:8px">' + esc(updatedText(task.created_at)) + ' → ' + esc(t('still')) + '</p>';
       var alt = otherTitle(task);
       document.getElementById('detailList').innerHTML =
         (alt ? detailRow(t('otherTitle'), alt) : '') +
         detailRow(t('owner'), task.owner_name) +
-        detailRow(t('dept'), task.owner_department) +
+        detailRow(t('dept'), deptOf(task)) +
         detailRow(t('started'), updatedText(task.created_at)) +
         detailRow(t('elapsed'), duration(task.created_at)) +
         detailRow(t('updated'), updatedText(task.updated_at)) +
@@ -439,11 +464,22 @@
       document.getElementById('updated').textContent = updatedText(cache.last_updated);
       var tasks = (cache.tasks || []).filter(matchTask);
       if (openId != null) fillDetail();
-      document.getElementById('board').innerHTML = '<div class="lanes">' + LANES.map(function (key) {
-        var list = tasks.filter(function (task) { return (task.status || 'pending') === key; });
-        return '<section class="lane is-' + key + '"><header class="lane-head"><i class="dot"></i><span>' + esc(t(key)) + '</span><b>' + list.length + '</b></header>' +
-          '<div class="lane-body">' + jobs(list) + '</div></section>';
-      }).join('') + '</div>';
+      if (!tasks.length) {
+        document.getElementById('board').innerHTML = '<p class="empty-state">' + esc(query ? t('noMatch') : t('empty')) + '</p>';
+        return;
+      }
+      var groups = groupByDept(tasks);
+      var maxSec = 0;
+      tasks.forEach(function (task) {
+        maxSec = Math.max(maxSec, elapsedSec(task.created_at));
+      });
+      document.getElementById('board').innerHTML = groups.map(function (group) {
+        var body = group.list.length
+          ? group.list.map(function (task) { return projectCard(task, maxSec); }).join('')
+          : '<p class="quiet">' + esc(t('emptyLane')) + '</p>';
+        return '<section class="dept"><header class="dept-head"><h2>' + esc(group.name) + '</h2><b>' + group.list.length + ' ' + esc(t('projects')) + '</b></header>' +
+          '<div class="dept-body">' + body + '</div></section>';
+      }).join('');
     }
     function showSnapshot() {
       if (!SNAPSHOT || !SNAPSHOT.tasks) {

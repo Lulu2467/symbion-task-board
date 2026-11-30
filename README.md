@@ -1,5 +1,5 @@
-﻿# Symbion · 项目任务看板
+﻿# Symbion · 工程进度留痕
 
-预览（手机也能看）：https://lulu2467.github.io/symbion-task-board/
+预览：https://lulu2467.github.io/symbion-task-board/
 
-只读预览。任务数据来自当前看板快照；线上管理仍在 [任务管理](https://www.symbionspace.com/task/admin.html)。
+按部门 → 项目查看，并留下「现在在谁那儿、已待多久」。只读快照。
