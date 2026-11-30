@@ -164,21 +164,19 @@
     .is-done .rail > i { background: #9aa09b; }
     .stamp { display: block; margin-top: 8px; color: var(--ink-2); font-size: 13px; font-weight: 400; }
     .did { display: block; margin-top: 6px; color: var(--ink-2); font-size: 13px; font-weight: 400; }
-    .subs {
-      display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding-top: 10px;
-      border-top: 1px solid rgba(60, 122, 148, .14);
+    .sub-count {
+      display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; margin-top: 12px;
+      color: var(--ink-2); font-size: 13px; font-weight: 400;
     }
-    html[data-scheme="night"] .subs { border-top-color: rgba(255, 255, 255, .12); }
-    .subs-head {
-      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-      color: var(--ink-2); font-size: 13px; font-weight: 500;
-    }
-    .subs-head b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+    .sub-count b { font-size: 15px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .sub-count b.is-warn { color: var(--warn); }
     .sub {
       display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; align-items: start;
-      padding: 8px 10px; border-radius: 8px; background: rgba(255, 255, 255, .72);
-      font-size: 13px;
+      width: 100%; margin: 0; padding: 8px 10px; border: 0; border-radius: 8px;
+      background: rgba(255, 255, 255, .72); color: inherit; font: inherit; font-size: 13px;
+      text-align: left; cursor: pointer;
     }
+    .sub:hover, .sub.is-open { background: #ebf5fa; }
     html[data-scheme="night"] .sub { background: rgba(255, 255, 255, .06); }
     .sub.is-stuck { background: var(--warn-bg); }
     .sub .dot { margin-top: 4px; }
@@ -203,11 +201,22 @@
     .detail.is-open { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
     html[data-scheme="night"] .detail { background: #141414; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 18px 40px -24px rgba(0, 0, 0, .7); }
     .detail-top {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       margin: 0 16px; padding-bottom: 14px; border-bottom: 1px solid #ededec; flex: none;
     }
     html[data-scheme="night"] .detail-top { border-bottom-color: rgba(255, 255, 255, .12); }
-    .detail-top h2 { margin: 4px 0 0; font-size: 15px; font-weight: 650; letter-spacing: -0.02em; line-height: 20px; }
+    .detail-top h2 { margin: 0; min-width: 0; flex: 1; font-size: 15px; font-weight: 650; letter-spacing: -0.02em; line-height: 20px; }
+    .icon-exit {
+      display: none; width: 32px; height: 32px; flex: none; align-items: center; justify-content: center;
+      padding: 0; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px #c5d4de;
+      color: #3c7a94; cursor: pointer;
+    }
+    .icon-exit:hover { background: #ebf5fa; box-shadow: inset 0 0 0 1px #9eb8c6; }
+    html[data-scheme="night"] .icon-exit { background: transparent; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+    .detail.is-sub .icon-exit { display: inline-flex; }
+    @media (max-width: 720px) {
+      .detail.is-sub .icon-exit { display: inline-flex; }
+    }
     .detail-body {
       flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
       padding: 0 16px 8px;
@@ -318,6 +327,11 @@
     <div class="detail-scrim" id="detailScrim" aria-hidden="true"></div>
     <aside class="detail" id="detail" role="dialog" aria-modal="false" aria-labelledby="detailTitle" aria-hidden="true">
       <div class="detail-top">
+        <button type="button" class="icon-exit" id="detailBack" hidden aria-label="返回">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M10 3.5 L5.5 8 L10 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
         <h2 id="detailTitle">项目</h2>
         <button type="button" class="capsule" id="detailClose">关闭</button>
       </div>
@@ -433,10 +447,10 @@
     }
     var SUBTASKS = {
       3: [
-        { title: '召唤按钮热区与加载态', title_en: 'Summon hit area & loading', owner: '工程侧', role: '工程', status: 'blocked', started_at: 1795981200, stuck: true },
-        { title: '失败重试与错误文案', title_en: 'Retry & error copy', owner: '工程侧', role: '工程', status: 'pending', started_at: 1795981200, stuck: true },
-        { title: '暗色态按钮视觉', title_en: 'Dark-mode button visuals', owner: '杨心玥', role: '设计师', status: 'done', started_at: 1795978000, stuck: false },
-        { title: '验收清单与走查', title_en: 'Acceptance checklist', owner: '武兆钦', role: 'PM', status: 'running', started_at: 1796002800, stuck: false }
+        { title: '召唤按钮热区与加载态', title_en: 'Summon hit area & loading', owner: '工程侧', role: '工程', status: 'blocked', started_at: 1795981200, stuck: true, note: '点击区域偏小，加载圈还停在旧组件。', note_en: 'Hit area is too small; spinner still on the old component.' },
+        { title: '失败重试与错误文案', title_en: 'Retry & error copy', owner: '工程侧', role: '工程', status: 'pending', started_at: 1795981200, stuck: true, note: '文案已给，重试按钮还没接上。', note_en: 'Copy is ready; retry button is not wired.' },
+        { title: '暗色态按钮视觉', title_en: 'Dark-mode button visuals', owner: '杨心玥', role: '设计师', status: 'done', started_at: 1795978000, stuck: false, note: '暗色稿已交，可直接用。', note_en: 'Dark artwork delivered.' },
+        { title: '验收清单与走查', title_en: 'Acceptance checklist', owner: '武兆钦', role: 'PM', status: 'running', started_at: 1796002800, stuck: false, note: '等可点包出来再走查。', note_en: 'QA waits on a clickable build.' }
       ],
       4: [
         { title: '白天配色 token 签收', title_en: 'Day palette token sign-off', owner: '陈锦', role: 'PM', status: 'done', started_at: 1795974521, stuck: false },
@@ -453,7 +467,7 @@
       zh: {
         title: 'AI PM 工程催办', search: '搜索部门、项目、工程、沟通…', updated: '最后更新', lang: 'EN',
         blocked: '阻塞', running: '进行中', pending: '待启动', done: '已完成',
-        emptyLane: '这个部门还没有项目', noMatch: '没有匹配的项目', foot: 'AI PM 视角 · 移交与沟通留痕 · 只读预览', close: '关闭',
+        emptyLane: '这个部门还没有项目', noMatch: '没有匹配的项目', foot: 'AI PM 视角 · 移交与沟通留痕 · 只读预览', close: '关闭', back: '返回',
         owner: '当前在手', dept: '部门', started: '开始于', elapsed: '已待时长', note: '最新备注', noNote: '还没有备注',
         otherTitle: '英文名', holding: '现在在', held: '已待', trail: '移交与沟通时间线', still: '仍在手中',
         projects: '个项目', empty: '还没有项目', fail: '没有读到任务，请稍后再打开。',
@@ -465,7 +479,7 @@
       en: {
         title: 'AI PM Engineering Chase', search: 'Search departments, projects, engineering…', updated: 'Updated', lang: '中文',
         blocked: 'Blocked', running: 'Running', pending: 'Pending', done: 'Done',
-        emptyLane: 'No projects in this department', noMatch: 'No matching projects', foot: 'AI PM view · handoff trail · read-only preview', close: 'Close',
+        emptyLane: 'No projects in this department', noMatch: 'No matching projects', foot: 'AI PM view · handoff trail · read-only preview', close: 'Close', back: 'Back',
         owner: 'Holding now', dept: 'Department', started: 'Started', elapsed: 'Held for', note: 'Latest note', noNote: 'No note yet',
         otherTitle: 'Chinese name', holding: 'Holding', held: 'Held', trail: 'Handoff & follow-up trail', still: 'Still holding',
         projects: 'projects', empty: 'No projects yet', fail: 'The task list did not load. Open it again in a moment.',
@@ -546,26 +560,30 @@
       });
       return { total: list.length, done: done, stuck: stuck };
     }
-    function renderSubs(list, forDetail) {
+    function subCount(list) {
       if (!list.length) return '';
       var stats = subStats(list);
-      var head = '<div class="subs-head"><span>' + esc(t('subs')) + '</span><b>' + stats.done + '/' + stats.total +
-        (stats.stuck ? ' · ' + stats.stuck + ' ' + esc(t('subStuck')) : '') + '</b></div>';
-      var rows = list.map(function (sub) {
+      return '<span class="sub-count"><b>' + stats.total + '</b><span>' + esc(t('subs')) + '</span>' +
+        (stats.stuck ? '<b class="is-warn">' + stats.stuck + '</b><span>' + esc(t('subStuck')) + '</span>' : '') +
+        '</span>';
+    }
+    function renderSubs(list) {
+      if (!list.length) return '';
+      var stats = subStats(list);
+      var rows = list.map(function (sub, i) {
         var st = sub.status || 'pending';
-        return '<div class="sub is-' + st + (sub.stuck ? ' is-stuck' : '') + '">' +
+        var on = openSub === i;
+        return '<button type="button" class="sub is-' + st + (sub.stuck ? ' is-stuck' : '') + (on ? ' is-open' : '') + '" data-sub="' + i + '">' +
           '<i class="dot"></i>' +
           '<span><span class="sub-title">' + esc(subTitle(sub)) + '</span>' +
           '<span class="sub-meta">' + esc(sub.role || '') + ' · ' + esc(sub.owner || '—') + ' · ' + esc(t(st)) + '</span></span>' +
           '<span class="sub-hold">' + (sub.status === 'done' ? esc(t('done')) : esc(duration(sub.started_at))) + '</span>' +
-          '</div>';
+          '</button>';
       }).join('');
-      if (forDetail) {
-        return '<h3>' + esc(t('subs')) + ' · ' + stats.done + '/' + stats.total + '</h3>' + rows;
-      }
-      return '<div class="subs">' + head + rows + '</div>';
+      return '<h3>' + esc(t('subs')) + ' · ' + stats.done + '/' + stats.total + '</h3>' + rows;
     }
     var openId = null;
+    var openSub = null;
     var alertOpen = false;
     var query = '';
     function haystack(task) {
@@ -644,7 +662,7 @@
         '<span class="rail" aria-hidden="true"><i style="width:' + barWidth(task, maxSec) + '%"></i></span>' +
         '<span class="stamp">' + esc(updatedText(task.created_at)) + ' → ' + esc(t('still')) + '</span>' +
         (note ? '<span class="did">' + esc(note) + '</span>' : '') +
-        renderSubs(subsOf(task), false) +
+        subCount(subsOf(task)) +
         '</button>';
     }
     function taskById(id) {
@@ -657,18 +675,49 @@
       if (lang === 'en') return task.title && task.title !== titleOf(task) ? task.title : '';
       return task.title_en && task.title_en !== titleOf(task) ? task.title_en : '';
     }
+    function setBack(on) {
+      var back = document.getElementById('detailBack');
+      back.hidden = !on;
+      back.setAttribute('aria-label', t('back'));
+      document.getElementById('detail').classList.toggle('is-sub', !!on);
+    }
+    function fillSub(task, sub) {
+      var st = sub.status || 'pending';
+      var note = lang === 'en' ? (sub.note_en || sub.note || '') : (sub.note || '');
+      document.getElementById('detailTitle').textContent = subTitle(sub);
+      document.getElementById('detailStatus').innerHTML = '<i class="dot"></i><span>' + esc(t(st)) + '</span>';
+      document.getElementById('detail').className = 'detail is-open is-sub is-' + st;
+      document.getElementById('detailAlert').hidden = true;
+      document.getElementById('detailTrail').classList.add('is-collapsed');
+      document.getElementById('detailSubs').hidden = true;
+      document.getElementById('detailList').innerHTML =
+        detailRow(t('owner'), sub.owner) +
+        detailRow(lang === 'en' ? 'Role' : '角色', sub.role) +
+        detailRow(t('started'), updatedText(sub.started_at)) +
+        detailRow(t('elapsed'), sub.status === 'done' ? t('done') : duration(sub.started_at)) +
+        detailRow(lang === 'en' ? 'Project' : '所属项目', titleOf(task)) +
+        detailRow(t('note'), note || t('noNote'), !note);
+      setBack(true);
+    }
     function fillDetail() {
       var task = taskById(openId);
       var panel = document.getElementById('detail');
       if (!task) { closeDetail(); return; }
+      var subs = subsOf(task);
+      if (openSub != null && !subs[openSub]) openSub = null;
       var status = task.status || 'pending';
       var note = noteOf(task);
       var trail = trailOf(task);
-      panel.className = 'detail is-open is-' + status;
+      panel.className = 'detail is-open is-' + status + (openSub != null ? ' is-sub' : '');
       panel.setAttribute('aria-hidden', 'false');
       document.querySelector('.page').classList.add('is-detail');
-      document.getElementById('detailTitle').textContent = titleOf(task);
       document.getElementById('detailClose').textContent = t('close');
+      if (openSub != null) {
+        fillSub(task, subs[openSub]);
+        return;
+      }
+      setBack(false);
+      document.getElementById('detailTitle').textContent = titleOf(task);
       document.getElementById('detailStatus').innerHTML = '<i class="dot"></i><span>' + esc(t(status)) + '</span>';
       var alert = document.getElementById('detailAlert');
       var trailBox = document.getElementById('detailTrail');
@@ -685,11 +734,10 @@
         alert.innerHTML = '';
         alertOpen = false;
       }
-      var subs = subsOf(task);
       var subsBox = document.getElementById('detailSubs');
       if (subs.length) {
         subsBox.hidden = false;
-        subsBox.innerHTML = renderSubs(subs, true);
+        subsBox.innerHTML = renderSubs(subs);
       } else {
         subsBox.hidden = true;
         subsBox.innerHTML = '';
@@ -723,7 +771,10 @@
     }
     function openDetail(id) {
       var same = openId === id;
-      if (!same) alertOpen = false;
+      if (!same) {
+        alertOpen = false;
+        openSub = null;
+      }
       openId = id;
       var jobs = document.querySelectorAll('.job');
       for (var i = 0; i < jobs.length; i++) {
@@ -737,7 +788,9 @@
     function closeDetail() {
       var id = openId;
       openId = null;
+      openSub = null;
       alertOpen = false;
+      setBack(false);
       var panel = document.getElementById('detail');
       panel.className = 'detail';
       panel.setAttribute('aria-hidden', 'true');
@@ -819,6 +872,18 @@
       var id = Number(job.getAttribute('data-id'));
       if (id === openId) closeDetail();
       else openDetail(id);
+    });
+    document.getElementById('detail').addEventListener('click', function (event) {
+      var sub = event.target.closest('[data-sub]');
+      if (!sub) return;
+      event.stopPropagation();
+      openSub = Number(sub.getAttribute('data-sub'));
+      fillDetail();
+    });
+    document.getElementById('detailBack').addEventListener('click', function (event) {
+      event.stopPropagation();
+      openSub = null;
+      fillDetail();
     });
     document.getElementById('detailAlert').addEventListener('click', function (event) {
       event.stopPropagation();
