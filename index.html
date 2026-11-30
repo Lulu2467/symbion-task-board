@@ -297,38 +297,41 @@
     /* Preview overlay: live API has no handoff/comms yet. Keys by task id. */
     var TRAIL = {
       3: {
-        pm: '杨心玥',
-        eng: '武兆钦',
+        pm: '武兆钦',
+        designer: '杨心玥',
+        eng: '工程侧',
         handed: true,
         unresolved_comms: 3,
         events: [
-          { type: 'hold', at: 1795974501, actor: '杨心玥', role: 'AI PM', action: '立项并写下需求', action_en: 'Opened the brief as AI PM' },
-          { type: 'handoff', at: 1795981200, actor: '杨心玥', role: 'AI PM', to: '武兆钦', to_role: '工程', action: '移交给工程', action_en: 'Handed off to engineering' },
-          { type: 'hold', at: 1795981200, actor: '武兆钦', role: '工程', action: '工程接手', action_en: 'Engineering took ownership' },
-          { type: 'comm', at: 1795992000, actor: '杨心玥', role: 'AI PM', to: '武兆钦', action: '第 1 次催办，仍未解决', action_en: 'Follow-up 1, still open' },
-          { type: 'comm', at: 1796002800, actor: '杨心玥', role: 'AI PM', to: '武兆钦', action: '第 2 次催办，仍未解决', action_en: 'Follow-up 2, still open' },
-          { type: 'comm', at: 1796013600, actor: '杨心玥', role: 'AI PM', to: '武兆钦', action: '第 3 次催办，仍未解决', action_en: 'Follow-up 3, still open' }
+          { type: 'hold', at: 1795974501, actor: '武兆钦', role: 'PM', action: '立项并写下需求', action_en: 'Opened the brief as PM' },
+          { type: 'hold', at: 1795978000, actor: '杨心玥', role: '设计师', action: '设计介入', action_en: 'Design joined' },
+          { type: 'handoff', at: 1795981200, actor: '武兆钦', role: 'PM', to: '工程侧', to_role: '工程', action: '移交给工程', action_en: 'Handed off to engineering' },
+          { type: 'comm', at: 1795992000, actor: '武兆钦', role: 'PM', to: '工程侧', action: '第 1 次催办，仍未解决', action_en: 'Follow-up 1, still open' },
+          { type: 'comm', at: 1796002800, actor: '武兆钦', role: 'PM', to: '工程侧', action: '第 2 次催办，仍未解决', action_en: 'Follow-up 2, still open' },
+          { type: 'comm', at: 1796013600, actor: '武兆钦', role: 'PM', to: '工程侧', action: '第 3 次催办，仍未解决', action_en: 'Follow-up 3, still open' }
         ]
       },
       4: {
-        pm: '杨心玥',
-        eng: '陈锦',
+        pm: '陈锦',
+        designer: '杨心玥',
+        eng: '工程侧',
         handed: true,
         unresolved_comms: 1,
         events: [
-          { type: 'hold', at: 1795974521, actor: '杨心玥', role: 'AI PM', action: '立项并写下需求', action_en: 'Opened the brief as AI PM' },
-          { type: 'handoff', at: 1795984800, actor: '杨心玥', role: 'AI PM', to: '陈锦', to_role: '工程', action: '移交给工程', action_en: 'Handed off to engineering' },
-          { type: 'hold', at: 1795984800, actor: '陈锦', role: '工程', action: '工程接手', action_en: 'Engineering took ownership' },
-          { type: 'comm', at: 1796010000, actor: '杨心玥', role: 'AI PM', to: '陈锦', action: '第 1 次催办，仍未解决', action_en: 'Follow-up 1, still open' }
+          { type: 'hold', at: 1795974521, actor: '陈锦', role: 'PM', action: '立项并写下需求', action_en: 'Opened the brief as PM' },
+          { type: 'hold', at: 1795979000, actor: '杨心玥', role: '设计师', action: '设计介入', action_en: 'Design joined' },
+          { type: 'handoff', at: 1795984800, actor: '陈锦', role: 'PM', to: '工程侧', to_role: '工程', action: '移交给工程', action_en: 'Handed off to engineering' },
+          { type: 'comm', at: 1796010000, actor: '陈锦', role: 'PM', to: '工程侧', action: '第 1 次催办，仍未解决', action_en: 'Follow-up 1, still open' }
         ]
       },
       5: {
-        pm: '杨心玥',
+        pm: '',
+        designer: '杨心玥',
         eng: '',
         handed: false,
         unresolved_comms: 0,
         events: [
-          { type: 'hold', at: 1795974539, actor: '杨心玥', role: 'AI PM', action: 'AI PM 侧整理中，尚未移交工程', action_en: 'Still with AI PM, not handed to engineering yet' }
+          { type: 'hold', at: 1795974539, actor: '杨心玥', role: '设计师', action: '设计侧整理中，尚未移交工程', action_en: 'Still with design, not handed to engineering yet' }
         ]
       }
     };
@@ -341,7 +344,7 @@
         otherTitle: '英文名', holding: '现在在', held: '已待', trail: '移交与沟通时间线', still: '仍在手中',
         projects: '个项目', empty: '还没有项目', fail: '没有读到任务，请稍后再打开。',
         underHour: '不到1小时', minute: '分钟', hour: '小时', day: '天', unknownDept: '未写部门',
-        pm: 'AI PM', eng: '工程', handedTo: '已移交工程', notHanded: '尚未移交工程',
+        pm: 'PM', designer: '设计师', eng: '工程', handedTo: '已移交工程', notHanded: '尚未移交工程',
         unresolved: '移交沟通仍未解决', times: '次', demo: '预览留痕'
       },
       en: {
@@ -352,7 +355,7 @@
         otherTitle: 'Chinese name', holding: 'Holding', held: 'Held', trail: 'Handoff & follow-up trail', still: 'Still holding',
         projects: 'projects', empty: 'No projects yet', fail: 'The task list did not load. Open it again in a moment.',
         underHour: '< 1h', minute: 'm', hour: 'h', day: 'd', unknownDept: 'No department',
-        pm: 'AI PM', eng: 'Engineering', handedTo: 'Handed to engineering', notHanded: 'Not handed to engineering yet',
+        pm: 'PM', designer: 'Design', eng: 'Engineering', handedTo: 'Handed to engineering', notHanded: 'Not handed to engineering yet',
         unresolved: 'Follow-ups still unresolved', times: '×', demo: 'Preview trail'
       }
     };
@@ -398,11 +401,12 @@
     function trailOf(task) {
       return TRAIL[task.id] || {
         pm: '',
-        eng: task.owner_name || '',
-        handed: !!task.owner_name,
+        designer: '',
+        eng: '',
+        handed: false,
         unresolved_comms: 0,
         events: [
-          { type: 'hold', at: task.created_at, actor: task.owner_name || '—', role: '工程', action: '当前在手', action_en: 'Currently holding' }
+          { type: 'hold', at: task.created_at, actor: task.owner_name || '—', role: '—', action: '当前在手', action_en: 'Currently holding' }
         ]
       };
     }
@@ -416,7 +420,7 @@
       var trail = trailOf(task);
       var bits = [
         task.title, task.title_en, task.owner_name, task.owner_department,
-        task.last_note, task.last_note_en, trail.pm, trail.eng
+        task.last_note, task.last_note_en, trail.pm, trail.designer, trail.eng
       ];
       (trail.events || []).forEach(function (ev) {
         bits.push(ev.actor, ev.to, ev.action, ev.action_en, ev.role, ev.to_role);
@@ -469,12 +473,16 @@
         ? '<span class="alert"><span>' + esc(t('unresolved')) + '</span><strong>' + trail.unresolved_comms + ' ' + esc(t('times')) + '</strong></span>'
         : '';
       var engLine = trail.handed
-        ? esc(t('handedTo')) + ' · ' + esc(trail.eng || task.owner_name || '—')
+        ? esc(t('handedTo')) + ' · ' + esc(trail.eng || '—')
         : esc(t('notHanded'));
+      var roleBits = '';
+      if (trail.pm) roleBits += '<span>' + esc(t('pm')) + ' <b>' + esc(trail.pm) + '</b></span>';
+      if (trail.designer) roleBits += '<span>' + esc(t('designer')) + ' <b>' + esc(trail.designer) + '</b></span>';
+      roleBits += '<span>' + engLine + '</span>';
       return '<button type="button" class="job is-' + status + (open ? ' is-open' : '') + '" data-id="' + task.id + '" aria-controls="detail" aria-expanded="' + (open ? 'true' : 'false') + '">' +
         '<span class="job-top"><span class="job-title">' + esc(titleOf(task)) + '</span>' +
         '<span class="status-pill"><i class="dot"></i>' + esc(t(status)) + '</span></span>' +
-        '<span class="roles"><span>' + esc(t('pm')) + ' <b>' + esc(trail.pm || '—') + '</b></span><span>' + engLine + '</span></span>' +
+        '<span class="roles">' + roleBits + '</span>' +
         alert +
         '<span class="hold">' + esc(t('holding')) + ' ' + esc(task.owner_name || '—') +
         '<strong>' + esc(t('held')) + ' ' + esc(duration(task.created_at)) + '</strong></span>' +
@@ -529,8 +537,9 @@
       var alt = otherTitle(task);
       document.getElementById('detailList').innerHTML =
         (alt ? detailRow(t('otherTitle'), alt) : '') +
-        detailRow(t('pm'), trail.pm || '—') +
-        detailRow(t('eng'), trail.handed ? (trail.eng || task.owner_name || '—') : t('notHanded')) +
+        (trail.pm ? detailRow(t('pm'), trail.pm) : '') +
+        (trail.designer ? detailRow(t('designer'), trail.designer) : '') +
+        detailRow(t('eng'), trail.handed ? (trail.eng || '—') : t('notHanded')) +
         detailRow(t('owner'), task.owner_name) +
         detailRow(t('dept'), deptOf(task)) +
         detailRow(t('started'), updatedText(task.created_at)) +
